@@ -123,11 +123,13 @@ struct TripParticipantsSection: View {
             } else if !visible.isEmpty {
                 VStack(alignment: .leading, spacing: AppSpacing.md) {
                     SectionHeader(String(localized: "trip.participants.title"))
-                    summaryRow
-                    if isExpanded {
+                    // Свёрнутый — аватары и имена одной строкой; нажатие раскрывает список
+                    // (`ExpandableSection` DesignKit 8.25.0).
+                    ExpandableSection(isExpanded: $isExpanded) {
+                        summaryLine
+                    } content: {
                         ForEach(visible) { participant in
                             row(participant)
-                                .transition(.riseIn)
                         }
                     }
                     if isOwn {
@@ -186,26 +188,16 @@ struct TripParticipantsSection: View {
         participants.filter { !($0.isMe && $0.status == .pending) }
     }
 
-    /// Аватары участников (`AvatarGroup` DesignKit) и имена; нажатие раскрывает список.
-    private var summaryRow: some View {
-        Button {
-            withAnimation(AppAnimation.snappy) { isExpanded.toggle() }
-        } label: {
-            HStack(spacing: AppSpacing.md) {
-                AvatarGroup(names: visible.map { $0.displayName ?? $0.username })
-                Text(verbatim: Self.names(visible))
-                    .font(AppTypography.bodySmall)
-                    .foregroundStyle(AppColors.Text.primary)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.down")
-                    .font(AppTypography.caption)
-                    .foregroundStyle(AppColors.Text.tertiary)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
-            }
-            .contentShape(Rectangle())
+    /// Аватары участников (`AvatarGroup` DesignKit) и имена: строка свёрнутого списка; шеврон
+    /// и нажатие — у `ExpandableSection`.
+    private var summaryLine: some View {
+        HStack(spacing: AppSpacing.md) {
+            AvatarGroup(names: visible.map { $0.displayName ?? $0.username })
+            Text(verbatim: Self.names(visible))
+                .font(AppTypography.bodySmall)
+                .foregroundStyle(AppColors.Text.primary)
+                .lineLimit(2)
         }
-        .buttonStyle(.plain)
         .accessibilityHint(Text(isExpanded ? "trip.participants.collapse" : "trip.participants.expand"))
     }
 
