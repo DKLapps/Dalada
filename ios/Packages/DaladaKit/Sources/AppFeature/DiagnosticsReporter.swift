@@ -3,6 +3,9 @@ import DaladaCore
 import Foundation
 import MetricKit
 
+/// В iOS 27 SDK у MetricKit появился свой `DiagnosticReport`: здесь это всегда наш, из DaladaCore.
+private typealias DiagnosticReport = DaladaCore.DiagnosticReport
+
 /// Отчёты iOS о сбоях и зависаниях (MetricKit). iOS присылает их раз в день и только если человек
 /// разрешил в Настройках делиться аналитикой с разработчиками. Отчёты копятся в файле на телефоне
 /// (не больше 20) и уходят на сервер, когда человек вошёл и есть сеть.
