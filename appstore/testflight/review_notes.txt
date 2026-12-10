@@ -14,4 +14,4 @@ Location: "When In Use" only. The background location mode records the track of 
 
 The app is for Kazakhstan: maps, places and fishing rules cover Kazakhstan. The interface is in Russian, Kazakh and English and follows the device language (iOS Settings -> Dalada -> Language). Map data: OpenStreetMap contributors and OpenMapTiles ("i" button at the top right of the map).
 
-Privacy policy: https://dkicekeeper.github.io/Dalada/privacy-policy.html
+Privacy policy: https://dklapps.github.io/Dalada/privacy-policy.html

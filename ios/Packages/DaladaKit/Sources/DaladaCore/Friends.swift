@@ -169,11 +169,15 @@ public enum InviteLink {
         return UsernameRules.isValidFormat(username) ? username : nil
     }
 
+    /// Хосты сайта до переезда в организацию DKLapps: приглашения, разосланные раньше, ведут туда.
+    static let legacyWebHosts: Set<String> = ["dkicekeeper.github.io"]
+
     private static func webUsername(from url: URL) -> String? {
         guard let base = URLComponents(url: WebLink.base, resolvingAgainstBaseURL: false),
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.scheme?.lowercased() == "https",
-              components.host?.lowercased() == base.host?.lowercased(),
+              let host = components.host?.lowercased(),
+              host == base.host?.lowercased() || legacyWebHosts.contains(host),
               components.path == base.path + "s/" || components.path == base.path + "s"
         else { return nil }
         return components.queryItems?.first { $0.name == "u" }?.value?.lowercased()

@@ -35,7 +35,7 @@ TEXTS = Path(__file__).resolve().parent / "testflight"
 BUNDLE_ID = "app.dalada.ios"
 LOCALES = ["en-US", "ru"]
 FEEDBACK_EMAIL = "dakacom@gmail.com"
-PRIVACY_POLICY = "https://dkicekeeper.github.io/Dalada/privacy-policy.html"
+PRIVACY_POLICY = "https://dklapps.github.io/Dalada/privacy-policy.html"
 API_ROOT = "https://api.appstoreconnect.apple.com"
 API = API_ROOT + "/v1"
 
