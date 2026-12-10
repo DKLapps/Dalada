@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 type: feature
 priority: 2
 size: m
@@ -22,4 +22,5 @@ pr: 91
   `DesignKitPhosphor` лежит в приложении и в расширении (проверка в CI iOS).
 - CLAUDE.md и заметки к выпуску (RU/KK/EN) обновлены; CI зелёный; сборка в TestFlight.
 
-Заметки: на телефоне смотрит владелец — иконки, Live Activity поездки.
+Заметки: CI iOS 48626309363 — сборка, тесты пакета, каталог в приложении и расширении. На телефоне
+смотрит владелец — иконки, Live Activity поездки.
