@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -41,7 +42,7 @@ struct CloseFriendsView: View {
                                 Task { await toggle(friend.id) }
                             } label: {
                                 PersonRow(displayName: friend.displayName, username: friend.username, avatarPath: friend.avatarPath) {
-                                    Image(systemName: close.contains(friend.id) ? "star.circle.fill" : "circle")
+                                    Image(symbol: close.contains(friend.id) ? "star.circle.fill" : "circle")
                                         .foregroundStyle(close.contains(friend.id) ? AppColors.accent : AppColors.Text.tertiary)
                                         .font(AppTypography.bodyEmphasis)
                                 }

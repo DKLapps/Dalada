@@ -100,6 +100,20 @@ jobs:
             -quiet \
             CODE_SIGNING_ALLOWED=NO
 
+      # Иконки Phosphor (DesignKit 8.30.0): каталог `DesignKitPhosphor` должен лежать и в приложении,
+      # и в расширении виджетов. Без него `.phosphor` молча рисует символы Apple.
+      - name: Phosphor catalog in the app and the widgets
+        working-directory: ios
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -name Dalada.app -type d | head -1)
+          for DIR in "$APP" "$APP/PlugIns/DaladaWidgets.appex"; do
+            if find "$DIR" -maxdepth 1 -name '*DesignKitPhosphor*.bundle' | grep -q .; then
+              echo "✓ $DIR"
+            else
+              echo "::error::Нет каталога DesignKitPhosphor в $DIR"; exit 1
+            fi
+          done
+
       - name: Run package tests
         working-directory: ios/Packages/DaladaKit
         run: |

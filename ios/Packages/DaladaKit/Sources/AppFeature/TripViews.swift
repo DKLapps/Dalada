@@ -2,6 +2,7 @@ import Backend
 import DaladaCore
 import DaladaUI
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import MapEngine
 import Persistence
@@ -78,7 +79,7 @@ struct TripStartSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("tab.close", systemImage: "xmark") { dismiss() }
+                    Button("tab.close", symbol: "xmark") { dismiss() }
                 }
             }
         }
@@ -100,7 +101,7 @@ struct StartTripView: View {
                             activity = item
                         } label: {
                             VStack(spacing: AppSpacing.sm) {
-                                Image(systemName: item.systemImage)
+                                Image(symbol: item.systemImage)
                                     .font(.system(size: 28)) // design-lint:ignore символ плитки вида поездки, размер плитки
                                 Text(LocalizedStringKey(item.titleKey))
                                     .font(AppTypography.bodyEmphasis)
@@ -129,7 +130,7 @@ struct StartTripView: View {
                 Button {
                     onStart(activity)
                 } label: {
-                    Label("trip.start.button", systemImage: "record.circle")
+                    Label("trip.start.button", symbol: "record.circle")
                         .frame(maxWidth: .infinity)
                 }
                 .dsButton()
@@ -177,7 +178,7 @@ struct TripRecordingView: View {
             Button {
                 dismiss()
             } label: {
-                Image(systemName: "chevron.down")
+                Image(symbol: "chevron.down")
                     .font(AppTypography.bodyEmphasis)
                     .padding(AppSpacing.md)
                     .background(.regularMaterial, in: Circle())
@@ -206,15 +207,15 @@ struct TripRecordingView: View {
                 )
             }
             HStack {
-                Label(LocalizedStringKey(recorder.activity.titleKey), systemImage: recorder.activity.systemImage)
+                Label(LocalizedStringKey(recorder.activity.titleKey), symbol: recorder.activity.systemImage)
                     .font(AppTypography.bodyEmphasis)
                 Spacer(minLength: 0)
                 if recorder.phase == .paused {
-                    Label("trip.paused", systemImage: "pause.circle.fill")
+                    Label("trip.paused", symbol: "pause.circle.fill")
                         .font(AppTypography.caption)
                         .foregroundStyle(AppColors.Status.warningText)
                 } else if recorder.isAutoPaused {
-                    Label("trip.autoPaused", systemImage: "pause.circle")
+                    Label("trip.autoPaused", symbol: "pause.circle")
                         .font(AppTypography.caption)
                         .foregroundStyle(AppColors.Status.warningText)
                 }
@@ -242,7 +243,7 @@ struct TripRecordingView: View {
                     Button {
                         Task { await recorder.pause() }
                     } label: {
-                        Label("trip.pause", systemImage: "pause.fill")
+                        Label("trip.pause", symbol: "pause.fill")
                             .frame(maxWidth: .infinity)
                     }
                     .dsButton(.secondary)
@@ -250,7 +251,7 @@ struct TripRecordingView: View {
                     Button {
                         Task { await recorder.resume() }
                     } label: {
-                        Label("trip.resume", systemImage: "play.fill")
+                        Label("trip.resume", symbol: "play.fill")
                             .frame(maxWidth: .infinity)
                     }
                     .dsButton()
@@ -261,7 +262,7 @@ struct TripRecordingView: View {
                         finishing = FinishRequest(endedAt: Date())
                     }
                 } label: {
-                    Label("trip.finish", systemImage: "stop.fill")
+                    Label("trip.finish", symbol: "stop.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .dsButton(.secondary)
@@ -859,7 +860,7 @@ struct TripDetailView: View {
                     Button {
                         followed = route
                     } label: {
-                        Label("route.follow", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                        Label("route.follow", symbol: "point.topleft.down.to.point.bottomright.curvepath")
                             .frame(maxWidth: .infinity)
                     }
                     .dsButton(.secondary)
@@ -867,21 +868,21 @@ struct TripDetailView: View {
                 if !trip.isOwn {
                     Label(
                         LocalizedStringKey(trip.segments.isEmpty ? "trip.detail.trackHiddenAll" : "trip.detail.trackHidden"),
-                        systemImage: "eye.slash"
+                        symbol: "eye.slash"
                     )
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
                 }
 
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                    Label(LocalizedStringKey(trip.summary.activity.titleKey), systemImage: trip.summary.activity.systemImage)
+                    Label(LocalizedStringKey(trip.summary.activity.titleKey), symbol: trip.summary.activity.systemImage)
                         .font(AppTypography.bodySmall)
                         .foregroundStyle(AppColors.Text.secondary)
                     Text(verbatim: trip.summary.startedAt.formatted(.dateTime.day().month(.wide).year().hour().minute()))
                         .font(AppTypography.caption)
                         .foregroundStyle(AppColors.Text.tertiary)
                     if trip.isOwn {
-                        Label(LocalizedStringKey(trip.summary.visibility.titleKey), systemImage: trip.summary.visibility.systemImage)
+                        Label(LocalizedStringKey(trip.summary.visibility.titleKey), symbol: trip.summary.visibility.systemImage)
                             .font(AppTypography.caption)
                             .foregroundStyle(AppColors.Text.secondary)
                     }
@@ -955,7 +956,7 @@ struct TripDetailView: View {
     private func ownMenu(_ trip: TripDetails) -> some View {
         Menu {
             Section {
-                Button("trip.edit.title", systemImage: "pencil") {
+                Button("trip.edit.title", symbol: "pencil") {
                     showsEdit = true
                 }
             }
@@ -966,11 +967,11 @@ struct TripDetailView: View {
                     } label: {
                         Label(
                             LocalizedStringKey(item.titleKey),
-                            systemImage: item == trip.summary.visibility ? "checkmark" : item.systemImage
+                            symbol: item == trip.summary.visibility ? "checkmark" : item.systemImage
                         )
                     }
                 }
-                Button("privacyZones.title", systemImage: "house.circle") {
+                Button("privacyZones.title", symbol: "house.circle") {
                     showsPrivacyZones = true
                 }
             }
@@ -978,22 +979,22 @@ struct TripDetailView: View {
                 Section {
                     // Страница поездки в браузере — для друзей без приложения.
                     ShareLink(item: WebLink.trip(trip.summary.id)) {
-                        Label("trip.share.link", systemImage: "link")
+                        Label("trip.share.link", symbol: "link")
                     }
                 }
             }
             Section {
-                Button("export.gpx", systemImage: "square.and.arrow.down") {
+                Button("export.gpx", symbol: "square.and.arrow.down") {
                     exportsGPX = true
                 }
             }
             Section {
-                Button("trip.delete", systemImage: "trash", role: .destructive) {
+                Button("trip.delete", symbol: "trash", role: .destructive) {
                     confirmsDelete = true
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
+            Image(symbol: "ellipsis")
                 .accessibilityLabel(Text("trip.ownMenu"))
         }
     }
@@ -1098,12 +1099,12 @@ struct TripCheckinRow: View {
                     }
                     .buttonStyle(.plain)
                 } else {
-                    Label("trip.detail.placeHidden", systemImage: "lock")
+                    Label("trip.detail.placeHidden", symbol: "lock")
                         .font(AppTypography.bodyEmphasis)
                         .foregroundStyle(AppColors.Text.secondary)
                 }
                 if checkin.verified {
-                    Image(systemName: "checkmark.seal.fill")
+                    Image(symbol: "checkmark.seal.fill")
                         .foregroundStyle(AppColors.Status.positiveText)
                         .accessibilityLabel(Text("report.verified"))
                 }

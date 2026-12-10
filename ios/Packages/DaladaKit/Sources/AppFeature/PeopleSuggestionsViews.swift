@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -30,7 +31,7 @@ struct PeopleSuggestionsSection: View {
                             .padding(.vertical, AppSpacing.md)
                             .rowDividerInset(ItemRowMetrics.symbolInset)
                             .contextMenu {
-                                Button("friends.suggestion.hide", systemImage: "eye.slash") {
+                                Button("friends.suggestion.hide", symbol: "eye.slash") {
                                     Task { await dismiss(suggestion) }
                                 }
                             }
@@ -66,7 +67,7 @@ struct PeopleSuggestionsSection: View {
             }
             .buttonStyle(.plain)
             if requested.contains(suggestion.id) {
-                Label("friends.suggestion.requested", systemImage: "clock")
+                Label("friends.suggestion.requested", symbol: "clock")
                     .labelStyle(.iconOnly)
                     .foregroundStyle(AppColors.Text.secondary)
             } else {

@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -87,19 +88,19 @@ struct UsernameOnboardingView: View {
         case .idle:
             Text(verbatim: " ")
         case .invalidFormat:
-            Label("onboarding.username.invalid", systemImage: "xmark.circle")
+            Label("onboarding.username.invalid", symbol: "xmark.circle")
                 .foregroundStyle(AppColors.Status.negativeText)
         case .checking:
-            Label("onboarding.username.checking", systemImage: "hourglass")
+            Label("onboarding.username.checking", symbol: "hourglass")
                 .foregroundStyle(AppColors.Text.secondary)
         case .available:
-            Label("onboarding.username.available", systemImage: "checkmark.circle.fill")
+            Label("onboarding.username.available", symbol: "checkmark.circle.fill")
                 .foregroundStyle(AppColors.Status.positiveText)
         case .unavailable:
-            Label("onboarding.username.taken", systemImage: "xmark.circle.fill")
+            Label("onboarding.username.taken", symbol: "xmark.circle.fill")
                 .foregroundStyle(AppColors.Status.negativeText)
         case .failed:
-            Label("onboarding.username.failed", systemImage: "wifi.slash")
+            Label("onboarding.username.failed", symbol: "wifi.slash")
                 .foregroundStyle(AppColors.Status.warningText)
         }
         if let saveError {

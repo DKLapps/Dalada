@@ -1,6 +1,7 @@
 import CoreLocation
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import MapEngine
 import SwiftUI
@@ -83,7 +84,7 @@ struct IntroOnboardingView: View {
                     Label {
                         Text("intro.language \(languageName)")
                     } icon: {
-                        Image(systemName: "globe")
+                        Image(symbol: "globe")
                     }
                     .font(AppTypography.bodySmall)
                 }
@@ -148,7 +149,7 @@ struct IntroOnboardingView: View {
                     Text(progress, format: .percent.precision(.fractionLength(0)))
                 case .downloaded:
                     Text(verbatim: "·")
-                    Label("intro.offline.done", systemImage: "checkmark.circle.fill")
+                    Label("intro.offline.done", symbol: "checkmark.circle.fill")
                         .foregroundStyle(AppColors.Status.positiveText)
                 default:
                     EmptyView()

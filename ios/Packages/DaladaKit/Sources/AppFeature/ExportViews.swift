@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import Foundation
 import SwiftUI
@@ -24,14 +25,14 @@ struct ExportSheet: View {
             VStack(spacing: AppSpacing.lg) {
                 Spacer(minLength: 0)
                 if let fileURL {
-                    Image(systemName: "checkmark.circle.fill")
+                    Image(symbol: "checkmark.circle.fill")
                         .font(.system(size: AppIconSize.Tile.sm))
                         .foregroundStyle(AppColors.Status.positiveText)
                     Text(verbatim: fileURL.lastPathComponent)
                         .font(AppTypography.bodyEmphasis)
                         .multilineTextAlignment(.center)
                     ShareLink(item: fileURL) {
-                        Label("export.share", systemImage: "square.and.arrow.up")
+                        Label("export.share", symbol: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }
                     .dsButton()
@@ -62,7 +63,7 @@ struct ExportSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("common.close", systemImage: "xmark") { dismiss() }
+                    Button("common.close", symbol: "xmark") { dismiss() }
                 }
             }
             .task { await run() }

@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -30,7 +31,7 @@ struct OwnCatchActions: ViewModifier {
                 editButton
                 deleteButton
             } label: {
-                Image(systemName: "ellipsis")
+                Image(symbol: "ellipsis")
                     .foregroundStyle(AppColors.Text.secondary)
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
@@ -63,13 +64,13 @@ struct OwnCatchActions: ViewModifier {
     }
 
     private var editButton: some View {
-        Button("catch.edit", systemImage: "pencil") {
+        Button("catch.edit", symbol: "pencil") {
             Task { await startEditing() }
         }
     }
 
     private var deleteButton: some View {
-        Button("catch.delete", systemImage: "trash", role: .destructive) {
+        Button("catch.delete", symbol: "trash", role: .destructive) {
             confirmsDelete = true
         }
     }

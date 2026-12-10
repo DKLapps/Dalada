@@ -140,10 +140,10 @@ struct ChecklistsView: View {
             if mode == .browsing {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
-                        Button("packing.start", systemImage: "bag.badge.plus") { startsPacking = true }
-                        Button("checklists.new", systemImage: "plus") { createsList = true }
+                        Button("packing.start", symbol: "bag.badge.plus") { startsPacking = true }
+                        Button("checklists.new", symbol: "plus") { createsList = true }
                     } label: {
-                        Image(systemName: "plus")
+                        Image(symbol: "plus")
                             .accessibilityLabel(Text("checklists.new"))
                     }
                 }
@@ -207,8 +207,8 @@ struct ChecklistsView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button("common.edit", systemImage: "pencil") { editing = checklist }
-                        Button("common.delete", systemImage: "trash", role: .destructive) {
+                        Button("common.edit", symbol: "pencil") { editing = checklist }
+                        Button("common.delete", symbol: "trash", role: .destructive) {
                             pendingDelete = [checklist]
                         }
                     }
@@ -378,7 +378,7 @@ struct ChecklistDetailView: View {
                                     lists.update(checklistID) { $0.toggle(itemID: item.id) }
                                 }
                                 .contextMenu {
-                                    Button("checklist.deleteItem", systemImage: "trash", role: .destructive) {
+                                    Button("checklist.deleteItem", symbol: "trash", role: .destructive) {
                                         lists.update(checklistID) { list in list.items.removeAll { $0.id == item.id } }
                                     }
                                 }
@@ -399,7 +399,7 @@ struct ChecklistDetailView: View {
                         Menu {
                             Picker("checklist.newItem.category", selection: $newItemCategory) {
                                 ForEach(GearCategory.allCases) { category in
-                                    Label(LocalizedStringKey(category.titleKey), systemImage: category.systemImage)
+                                    Label(LocalizedStringKey(category.titleKey), symbol: category.systemImage)
                                         .tag(category)
                                 }
                             }
@@ -435,13 +435,13 @@ struct ChecklistDetailView: View {
                     Button {
                         editing = true
                     } label: {
-                        Label("checklist.edit", systemImage: "pencil")
+                        Label("checklist.edit", symbol: "pencil")
                     }
                     if checklist.kind == .list {
                         Button {
                             startsPacking = true
                         } label: {
-                            Label("packing.startFromThis", systemImage: "bag.badge.plus")
+                            Label("packing.startFromThis", symbol: "bag.badge.plus")
                         }
                     }
                     // Собираться вместе: копия пунктов у друзей, каждый отмечает, что возьмёт.
@@ -449,22 +449,22 @@ struct ChecklistDetailView: View {
                         Button {
                             sharesPacking = true
                         } label: {
-                            Label("sharedPacking.together", systemImage: "person.2.badge.gearshape")
+                            Label("sharedPacking.together", symbol: "person.2.badge.gearshape")
                         }
                     }
                     Button {
                         lists.update(checklistID) { $0.resetChecks() }
                     } label: {
-                        Label("checklist.reset", systemImage: "arrow.counterclockwise")
+                        Label("checklist.reset", symbol: "arrow.counterclockwise")
                     }
                     .disabled(checklist.checkedCount == 0)
                     Button(role: .destructive) {
                         confirmsDelete = true
                     } label: {
-                        Label("checklist.delete", systemImage: "trash")
+                        Label("checklist.delete", symbol: "trash")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(symbol: "ellipsis.circle")
                         .accessibilityLabel(Text("checklist.actions"))
                 }
             }
@@ -535,7 +535,7 @@ struct ChecklistProgressHeader: View {
                         .font(AppTypography.bodyEmphasis)
                     Spacer(minLength: 0)
                     if checklist.isComplete {
-                        Label("packing.complete", systemImage: "checkmark.seal.fill")
+                        Label("packing.complete", symbol: "checkmark.seal.fill")
                             .font(AppTypography.caption)
                             .foregroundStyle(AppColors.Status.positiveText)
                     }
@@ -547,7 +547,7 @@ struct ChecklistProgressHeader: View {
                 )
             }
             if let day = checklist.tripDate {
-                Label(PackingFormat.tripDay(day), systemImage: "calendar")
+                Label(PackingFormat.tripDay(day), symbol: "calendar")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }

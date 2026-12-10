@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import Persistence
 import SwiftUI
@@ -221,13 +222,13 @@ struct TripParticipantsSection: View {
                 picked = []
                 showsPicker = true
             } label: {
-                Label("trip.participants.tag", systemImage: "person.badge.plus")
+                Label("trip.participants.tag", symbol: "person.badge.plus")
                     .font(AppTypography.bodySmall)
             }
             Button {
                 showsInviteLink = true
             } label: {
-                Label("trip.inviteLink.button", systemImage: "link")
+                Label("trip.inviteLink.button", symbol: "link")
                     .font(AppTypography.bodySmall)
             }
             .sheet(isPresented: $showsInviteLink) {
@@ -240,7 +241,7 @@ struct TripParticipantsSection: View {
 
     private var invitation: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            Label("trip.invitation.title", systemImage: "person.crop.circle.badge.questionmark")
+            Label("trip.invitation.title", symbol: "person.crop.circle.badge.questionmark")
                 .font(AppTypography.bodyEmphasis)
             Text("trip.invitation.message")
                 .font(AppTypography.bodySmall)
@@ -277,11 +278,11 @@ struct TripParticipantsSection: View {
             }
             if isOwn {
                 Menu {
-                    Button("trip.participants.remove", systemImage: "person.badge.minus", role: .destructive) {
+                    Button("trip.participants.remove", symbol: "person.badge.minus", role: .destructive) {
                         Task { await untag(participant.userID) }
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
+                    Image(symbol: "ellipsis")
                         .frame(minWidth: 32, minHeight: 32)
                         .contentShape(Rectangle())
                 }
@@ -418,7 +419,7 @@ struct TripInviteLinkSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: AppSpacing.lg) {
-                Image(systemName: "link.badge.plus")
+                Image(symbol: "link.badge.plus")
                     .font(.system(size: AppIconSize.Tile.sm))
                     .foregroundStyle(AppColors.accent)
                 Text("trip.inviteLink.message")
@@ -426,7 +427,7 @@ struct TripInviteLinkSheet: View {
                     .multilineTextAlignment(.center)
                 if let link {
                     ShareLink(item: link, message: Text("trip.inviteLink.shareMessage")) {
-                        Label("trip.inviteLink.send", systemImage: "square.and.arrow.up")
+                        Label("trip.inviteLink.send", symbol: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }
                     .dsButton()
@@ -453,7 +454,7 @@ struct TripInviteLinkSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("common.close", systemImage: "xmark") { dismiss() }
+                    Button("common.close", symbol: "xmark") { dismiss() }
                 }
             }
             .task { await load() }

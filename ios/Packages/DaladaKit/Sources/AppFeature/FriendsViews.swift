@@ -137,7 +137,7 @@ struct FriendsView: View {
         .navigationTitle("friends.title")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("friends.invite", systemImage: "qrcode") {
+                Button("friends.invite", symbol: "qrcode") {
                     showsInvite = true
                 }
             }
@@ -259,7 +259,7 @@ struct RelationshipBadge: View {
 
     var body: some View {
         if profile.isFriend {
-            Label("person.friends", systemImage: "checkmark")
+            Label("person.friends", symbol: "checkmark")
                 .labelStyle(.iconOnly)
                 .foregroundStyle(AppColors.Status.positiveText)
                 .accessibilityLabel(Text("person.friends"))
@@ -345,18 +345,18 @@ struct UserProfileView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         if profile.isFriend {
-                            Button("person.removeFriend", systemImage: "person.badge.minus", role: .destructive) {
+                            Button("person.removeFriend", symbol: "person.badge.minus", role: .destructive) {
                                 confirmsRemove = true
                             }
                         }
-                        Button("moderation.report", systemImage: "flag") {
+                        Button("moderation.report", symbol: "flag") {
                             reports = true
                         }
-                        Button("person.block", systemImage: "hand.raised", role: .destructive) {
+                        Button("person.block", symbol: "hand.raised", role: .destructive) {
                             confirmsBlock = true
                         }
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(symbol: "ellipsis.circle")
                             .accessibilityLabel(Text("profile.menu"))
                     }
                 }
@@ -431,14 +431,14 @@ struct UserProfileView: View {
     private func relationshipButton(_ profile: PublicProfile) -> some View {
         Group {
             if profile.isFriend {
-                Label("person.friends", systemImage: "person.2.fill")
+                Label("person.friends", symbol: "person.2.fill")
                     .foregroundStyle(AppColors.Status.positiveText)
                     .font(AppTypography.bodyEmphasis)
             } else if profile.requestStatus == .outgoing {
                 Button {
                     Task { await cancelRequest(profile) }
                 } label: {
-                    Label("person.requestedCancel", systemImage: "clock")
+                    Label("person.requestedCancel", symbol: "clock")
                         .frame(maxWidth: .infinity)
                 }
                 .dsButton(.secondary)
@@ -448,7 +448,7 @@ struct UserProfileView: View {
                 } label: {
                     Label(
                         LocalizedStringKey(profile.requestStatus == .incoming ? "person.accept" : "person.add"),
-                        systemImage: "person.badge.plus"
+                        symbol: "person.badge.plus"
                     )
                     .frame(maxWidth: .infinity)
                 }
@@ -548,7 +548,7 @@ struct InviteView: View {
                         item: url,
                         message: Text("invite.shareMessage \(username)")
                     ) {
-                        Label("invite.share", systemImage: "square.and.arrow.up")
+                        Label("invite.share", symbol: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }
                     .dsButton()
@@ -565,7 +565,7 @@ struct InviteView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("common.close", systemImage: "xmark") { dismiss() }
+                    Button("common.close", symbol: "xmark") { dismiss() }
                 }
             }
         }

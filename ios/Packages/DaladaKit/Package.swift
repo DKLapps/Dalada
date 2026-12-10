@@ -20,7 +20,9 @@ let package = Package(
     dependencies: [
         // DesignKit — точная версия: обновление приходит только сменой номера здесь (CI DesignKit
         // собирает Dalada с каждым своим изменением, так что новая версия уже проверена на нас).
-        .package(url: "https://github.com/dkicekeeper/DesignKit", exact: "8.25.0"),
+        // Адрес — старый, dkicekeeper: CI DesignKit подменяет зависимость локальной копией по нему;
+        // GitHub ведёт его на DKLapps/DesignKit.
+        .package(url: "https://github.com/dkicekeeper/DesignKit", exact: "8.32.0"),
         .package(url: "https://github.com/maplibre/maplibre-gl-native-distribution", from: "6.31.0"),
         .package(url: "https://github.com/supabase/supabase-swift", from: "2.55.3"),
         .package(url: "https://github.com/groue/GRDB.swift", from: "7.11.1"),
@@ -73,8 +75,15 @@ let package = Package(
             dependencies: ["DaladaCore", "Persistence"]
         ),
 
-        // Live Activity записи поездки — общая для приложения и расширения виджетов.
-        .target(name: "TripLiveActivity"),
+        // Live Activity записи поездки — общая для приложения и расширения виджетов. Через неё
+        // расширение получает DesignKit и каталог иконок Phosphor (`WidgetBootstrap`).
+        .target(
+            name: "TripLiveActivity",
+            dependencies: [
+                .product(name: "DesignKit", package: "DesignKit"),
+                .product(name: "DesignKitPhosphor", package: "DesignKit"),
+            ]
+        ),
 
         // Вкладки, навигация, экраны.
         .target(
@@ -88,6 +97,8 @@ let package = Package(
                 "Sync",
                 "TripLiveActivity",
                 .product(name: "DesignKit", package: "DesignKit"),
+                // Каталог иконок Phosphor (DesignKit 8.30.0): без него `.phosphor` рисует символы Apple.
+                .product(name: "DesignKitPhosphor", package: "DesignKit"),
             ]
         ),
 

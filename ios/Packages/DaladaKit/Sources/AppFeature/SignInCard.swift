@@ -1,5 +1,6 @@
 import AuthenticationServices
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -39,7 +40,7 @@ struct SignInCard: View {
             Button {
                 Task { await session.signInWithGoogle() }
             } label: {
-                Label("auth.google", systemImage: "g.circle.fill")
+                Label("auth.google", symbol: "g.circle.fill")
                     .frame(maxWidth: .infinity)
             }
             .dsButton(.secondary)
