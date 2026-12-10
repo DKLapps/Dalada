@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION=$(sed -nE 's#.*github.com/DKLapps/DesignKit", exact: "([0-9]+\.[0-9]+\.[0-9]+)".*#\1#p' \
+VERSION=$(sed -nE 's#.*github.com/(dkicekeeper|DKLapps)/DesignKit", exact: "([0-9]+\.[0-9]+\.[0-9]+)".*#\2#p' \
   ios/Packages/DaladaKit/Package.swift)
 if [ -z "$VERSION" ]; then
   echo "В ios/Packages/DaladaKit/Package.swift нет DesignKit вида exact: \"X.Y.Z\"" >&2
