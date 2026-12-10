@@ -6,7 +6,7 @@
 английский.
 
 **В [App Store Казахстана](https://apps.apple.com/kz/app/dalada/id6817603558)** с 2026-11-01,
-бесплатно, для iPhone. Какая версия сейчас и что на проверке — [`docs/release.md`](docs/release.md). Сайт — [dkicekeeper.github.io/Dalada](https://dkicekeeper.github.io/Dalada/).
+бесплатно, для iPhone. Какая версия сейчас и что на проверке — [`docs/release.md`](docs/release.md). Сайт — [dklapps.github.io/Dalada](https://dklapps.github.io/Dalada/).
 
 Формула продукта: **Strava** (профиль, поездки, статистика, друзья) + **Foursquare/Swarm**
 (места, чекины, краудсорсинг) + локальная специфика Казахстана (водоёмы, запреты, нацпарки,
@@ -58,6 +58,6 @@
 
 ## Дизайн-система
 
-UI строится на [DesignKit](https://github.com/dkicekeeper/DesignKit) — SwiftUI-дизайн-системе,
+UI строится на [DesignKit](https://github.com/DKLapps/DesignKit) — SwiftUI-дизайн-системе,
 вынесенной из приложения Tenra (iOS 26+, Liquid Glass, шрифт Inter). Заметки о том, что из неё
 переиспользуем и что придётся добавить, — в [брифе](docs/product-brief.md#дизайн-система-designkit).

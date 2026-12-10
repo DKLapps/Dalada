@@ -70,7 +70,7 @@ TestFlight → **External Testing** → группа → «Public Link». Для
 сборке — Expire для 107 и отправьте 110 с текстами ниже.
 
 **Test Information** (TestFlight → Test Information): Feedback Email — dakacom@gmail.com; Privacy
-Policy URL — https://dkicekeeper.github.io/Dalada/privacy-policy.html (страница публикуется через
+Policy URL — https://dklapps.github.io/Dalada/privacy-policy.html (страница публикуется через
 GitHub Pages, см. [M6c](archive/plans/M6-beta-readiness.md#m6c-документы-поддержка-согласие)); в Beta App Review
 Information — контакт и демо-аккаунт (ниже).
 

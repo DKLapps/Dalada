@@ -29,7 +29,7 @@ import site_content
 SOURCE = "docs/public"
 OUTPUT = "_site"
 BASE = os.environ.get("SITE_BASE", "/Dalada/")
-ORIGIN = os.environ.get("SITE_ORIGIN", "https://dkicekeeper.github.io")
+ORIGIN = os.environ.get("SITE_ORIGIN", "https://dklapps.github.io")
 PHOTOS = "https://pub-06c03b3c9f2e4de7b1a196206e04c258.r2.dev"
 TEMPLATE = os.path.join(SOURCE, "s", "page.template.html")
 # Apple ID приложения в App Store (вышло 2026-11-01): кнопка App Store и баннер Safari вместо

@@ -24,7 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "osm_candidates.csv"
-UA = "Dalada-dev/0.1 (+https://github.com/dkicekeeper/Dalada)"
+UA = "Dalada-dev/0.1 (+https://github.com/DKLapps/Dalada)"
 MIRRORS = [
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass-api.de/api/interpreter",

@@ -78,7 +78,7 @@
 
 ## Дизайн-система (DesignKit)
 
-Репозиторий: <https://github.com/dkicekeeper/DesignKit> (публичный, версии с тегами; Dalada обновляется на новые релизы автоматически).
+Репозиторий: <https://github.com/DKLapps/DesignKit> (публичный, версии с тегами; Dalada обновляется на новые релизы автоматически).
 
 **Что это.** SwiftUI-пакет (SPM), вынесенный из финансового приложения Tenra. Три таргета:
 `DesignTokens` → `DesignSupport` → `DesignComponents`. Требования: **iOS 26+, Xcode 26+**,

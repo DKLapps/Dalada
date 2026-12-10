@@ -46,7 +46,7 @@ CANDIDATE_FIELDS = [
     "width", "height", "page", "thumb",
 ]
 
-USER_AGENT = "DaladaEditorialPhotos/1.0 (https://github.com/dkicekeeper/Dalada)"
+USER_AGENT = "DaladaEditorialPhotos/1.0 (https://github.com/DKLapps/Dalada)"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 OSM_API = "https://api.openstreetmap.org/api/0.6"
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"

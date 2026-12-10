@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p .osm
-UA="Dalada-dev/0.1 (+https://github.com/dkicekeeper/Dalada)"
+UA="Dalada-dev/0.1 (+https://github.com/DKLapps/Dalada)"
 DB=${DB:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}
 
 # Nominatim: не чаще раза в секунду.
