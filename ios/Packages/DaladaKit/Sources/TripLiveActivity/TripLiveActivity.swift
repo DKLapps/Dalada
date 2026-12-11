@@ -1,4 +1,6 @@
 import ActivityKit
+import DesignSupport
+import DesignTokens
 import SwiftUI
 import WidgetKit
 
@@ -38,7 +40,7 @@ public struct TripLiveActivityWidget: Widget {
     public var body: some WidgetConfiguration {
         ActivityConfiguration(for: TripActivityAttributes.self) { context in
             HStack(spacing: 12) {
-                Image(systemName: context.attributes.systemImage)
+                Image(symbol: context.attributes.systemImage)
                     .font(.title2)
                     .foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 2) {
@@ -63,7 +65,7 @@ public struct TripLiveActivityWidget: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.attributes.title, systemImage: context.attributes.systemImage)
+                    Label(context.attributes.title, symbol: context.attributes.systemImage)
                         .font(.headline)
                         .foregroundStyle(.orange)
                 }
@@ -84,13 +86,13 @@ public struct TripLiveActivityWidget: Widget {
                     }
                 }
             } compactLeading: {
-                Image(systemName: context.attributes.systemImage)
+                Image(symbol: context.attributes.systemImage)
                     .foregroundStyle(.orange)
             } compactTrailing: {
                 Text(context.state.distanceText)
                     .monospacedDigit()
             } minimal: {
-                Image(systemName: context.attributes.systemImage)
+                Image(symbol: context.attributes.systemImage)
                     .foregroundStyle(.orange)
             }
         }
@@ -104,5 +106,13 @@ struct ElapsedText: View {
     var body: some View {
         Text(timerInterval: startedAt...Date.distantFuture, countsDown: false)
             .multilineTextAlignment(.trailing)
+    }
+}
+
+/// Настройка расширения виджетов — из его точки входа (`DaladaWidgets.init()`), до первого виджета.
+public enum WidgetBootstrap {
+    public static func configure() {
+        // Иконки Live Activity — Phosphor, как в приложении (`AppBootstrap`).
+        DesignKitTheme.symbols = .phosphor
     }
 }

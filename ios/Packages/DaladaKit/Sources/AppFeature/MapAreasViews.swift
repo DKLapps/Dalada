@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -43,7 +44,7 @@ struct MapAreaView: View {
         let language = RulesStore.language
         return ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                Label(LocalizedStringKey(area.kind.titleKey), systemImage: area.kind.systemImage)
+                Label(LocalizedStringKey(area.kind.titleKey), symbol: area.kind.systemImage)
                     .font(AppTypography.bodySmall)
                     .foregroundStyle(AppColors.Text.secondary)
 
@@ -58,14 +59,14 @@ struct MapAreaView: View {
                     VStack(spacing: AppSpacing.sm) {
                         if let tickets = area.ticketsURL {
                             Link(destination: tickets) {
-                                Label("mapArea.tickets", systemImage: "ticket")
+                                Label("mapArea.tickets", symbol: "ticket")
                                     .frame(maxWidth: .infinity)
                             }
                             .dsButton()
                         }
                         if let website = area.websiteURL {
                             Link(destination: website) {
-                                Label("mapArea.website", systemImage: "safari")
+                                Label("mapArea.website", symbol: "safari")
                                     .frame(maxWidth: .infinity)
                             }
                             .dsButton(.secondary)
@@ -175,7 +176,7 @@ struct PlaceParksSection: View {
                             MapAreaView(areaID: park.id)
                         } label: {
                             HStack(spacing: AppSpacing.sm) {
-                                Image(systemName: park.kind.systemImage)
+                                Image(symbol: park.kind.systemImage)
                                     .foregroundStyle(AppColors.Status.positive)
                                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                     Text(verbatim: park.name.text(for: RulesStore.language))

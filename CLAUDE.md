@@ -72,6 +72,7 @@ iOS собирается только на Mac (Xcode 26, iOS 26): `cd ios && xc
 
 | Нужно | В DesignKit |
 |---|---|
+| Иконки | с DesignKit 8.29.0 — **Phosphor** (решение владельца 2026-12-09): `DesignKitTheme.symbols = .phosphor` в `AppBootstrap` и в `WidgetBootstrap` (расширение виджетов). Имена в коде и данных — Apple-овские (`"fish"`, `place.type.systemImage`); свои символы — `Image(symbol:)`, `UIImage.symbol(_:)`, `symbol:` у `Label` / `Button` / `Menu` / `Tab` (линт `system-symbol` предупреждает о `systemName:` / `systemImage:`), где у Phosphor пары нет — рисуется символ Apple. Каталог — продукт `DesignKitPhosphor` у `AppFeature` и `TripLiveActivity` (без него `.phosphor` молча рисует Apple; CI iOS проверяет, что он в приложении и в расширении). `systemImageName:` у App Shortcuts остаётся Apple |
 | Поверхности | с DesignKit 8.12.0 карточки, секции, чипы, плитки и плашки иконок — **серая заливка**, а не Liquid Glass: `DesignKitTheme.surface = .fill` в `AppEnvironment` (решение владельца 2026-11-23: меньше стекла). Кнопки, таб-бар, меню «+» на карте (`GlassActionMenu`) и поле сообщения остаются стеклом; панель записи поездки поверх карты — материал. Страница под карточками — белая (`AppColors.Background.page`; до DesignKit 8.21.0 `base`), иначе серое сольётся. Своё серое внутри карточки — `AppColors.Background.container` / `.containerStrong` (8.21.0; до неё `.surfaceNeutral1` / `.surfaceNeutral2`), где нужен `Color` — `surface.container` из `@Environment(\.surfaceStyle)`, не `AppColors.bgCard` / `bgMuted` (на серой карточке пропадают) |
 | Кнопки, карточки, строки | `DSButton` (иконка, загрузка, роль, размер), `cardStyle`, `UniversalRow` (деталь — `config: .info, accessory: .info(…)`), `DisclosureChevron` |
 | Строка своего предмета | `ItemRow` (3.6.0): значок в кружке (`.symbol`) или сверху (`.glyph`), заголовок, описание, строки фактов `MetaLine` («12 окт. · 14,2 км · 3 ч», через «·»; ярлыки со значками — `separator: .space`), аксессуар справа; так нарисованы поездки, места, статьи, снаряжение. Факты под заголовком в других местах — тоже `MetaLine` |
@@ -156,7 +157,7 @@ DesignKit (тот же текст: её release notes и экран Updates в G
 `Secrets.example.xcconfig`. Service role key — никогда в приложении и в репозитории.
 
 <!-- designkit:agents:start -->
-<!-- From DesignKit 8.25.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
+<!-- From DesignKit 8.32.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
 
 ## DesignKit for an app's agent
 
@@ -189,7 +190,12 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    shape out (round an avatar, a chart's point) is `.surfaceBackground`, never the page's colour.
    Money colours (income, a transfer) are the app's own, passed to the components.
 2. Every symbol is an `Icon`: a glyph under 44 pt, a tile on its plate from 44 pt. iOS's own bars,
-   menus, tabs and segments, and a symbol inside a line of text, stay `Image` / `Label`.
+   menus, tabs and segments, and a symbol inside a line of text, stay `Image` / `Label`. A symbol
+   is named as Apple names it and drawn through DesignKit, so `DesignKitTheme.symbols` (Apple's or
+   Phosphor's icons) reaches it: `Image(symbol:)`, `UIImage.symbol(_:)`, `symbol:` on `Label`,
+   `Button`, `Menu`, `Toggle`, `Tab`; never `systemName:` / `systemImage:`. Siri and App
+   Shortcuts (`systemImageName:`) keep Apple's. A target that sets `.phosphor` (the app, each
+   extension) links the `DesignKitPhosphor` product, or its symbols stay Apple's.
 3. A form or settings list is `FormSection` cards of `UniversalRow(_:icon:accessory:)`; the
    section draws the dividers. No system `Form`. The cards are Liquid Glass, or a grey fill when
    the app sets `DesignKitTheme.surface = .fill` (8.12.0); no glass or grey of your own.
@@ -200,7 +206,8 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    system's `.refreshable`.
 6. An outcome that comes and goes is spoken: `MessageBanner` and the failure states of
    DesignKit's components do it; an app's own outcome calls `AccessibilityAnnouncer.announce(_:)`.
-7. Motion through DesignKit (`AppMotion` springs, `.popIn`, `.riseIn`, effects); everything stops
+7. Motion through DesignKit (`AppMotion` springs, `.popIn`, `.riseIn`, effects); what leaves goes
+   quicker on `AppAnimation.exit` (`.transition(.quickExit(.riseIn))`), a tooltip or a menu at once; everything stops
    under Reduce Motion and `.designKitMotion(false)`.
 8. On an iPad or a Mac a scrolling screen keeps to a column: `.readableWidth()` after
    `.screenPadding()` (8.13.0); a detail screen puts its summaries beside the main column in
@@ -222,13 +229,14 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
 | Explain a number | `InfoTip` / `.infoTip(_:title:)` |
 | A value over what was tapped, a coachmark | `Tooltip`, `.spotlight` |
 | A state that lasts | `StatusBanner` |
-| An outcome that comes and goes | `MessageBanner` |
+| An outcome that comes and goes | `.messageBanner($message, type:)`: a `MessageBanner` over the whole app, an open sheet included (8.27.0) |
 | Nothing here, or loading failed | `EmptyState` (`.error` with Retry) |
 | Loading | the component's `<Name>Skeleton`, `.skeletonReveal` when it gives way |
-| A chat | `MessageBubble` (`markdown:`, `time:`, `status:`), `ConversationDivider`, `MessageComposer`, `TypingIndicator`, `SuggestionChips` |
-| Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md) |
+| A chat | `MessageBubble` (`markdown:`, `time:`, `status:`), `ConversationDivider`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`; what the assistant did, `ActionLog` |
+| Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md); several series in `AppColors.Data.categorical(index)`, never colours of your own |
 | Progress | `ProgressRing`, `LinearProgressBar`, `LimitProgressCard`, `StepTracker` |
-| People | `Avatar`, `AvatarGroup`, `PersonRow`, `CommentRow` |
+| People | `Avatar` (`status:` a dot for online, 8.27.0), `AvatarGroup`, `PersonRow`, `CommentRow` |
+| Tags or chips that should not take the screen | `ChipFlow` (rows up to `maxRows`, the rest "+N", 8.27.0) |
 | Photos | `RemotePhoto`, `PhotoTile`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer` |
 | Edit sheet | `EditSheetContainer`, `EditableHero`, `AmountEntrySheet` |
 | The top of a detail screen | `HeroSection`; on colour `.heroBackground(color)`, on a picture `.heroBackground(clearHeight:picture:)` (8.14.0), with `.heroScrollEdge()` on the scroll view |
@@ -244,7 +252,9 @@ python3 <DesignKit>/scripts/designkit_lint.py all --source <the app's Swift fold
 
 `tokens` finds raw design values, swipe actions and the system `Form` (against the app's
 `scripts/design-lint-baseline.json`); `section-rows` finds section rows without their own padding
-or divider inset. A major DesignKit version: `scripts/migrate.py --from <old> --to <new> --source …`
+or divider inset; the warning `system-symbol` lists the symbols drawn past DesignKit
+(`Image(systemName:)`, `systemImage:`), and `scripts/migrate.py --rules symbols --source … --apply`
+rewrites them. A major DesignKit version: `scripts/migrate.py --from <old> --to <new> --source …`
 rewrites what it can and leaves `TODO(DesignKit X.0)` where `docs/migration-X.0.md` needs a person.
 
 <!-- designkit:agents:end -->

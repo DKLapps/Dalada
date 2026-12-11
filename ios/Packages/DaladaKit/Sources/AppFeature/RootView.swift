@@ -1,6 +1,7 @@
 import DaladaCore
 import DaladaUI
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 import Sync
@@ -75,19 +76,19 @@ public struct RootView: View {
 
     public var body: some View {
         TabView(selection: $router.selection) {
-            Tab("tab.home", systemImage: "house", value: AppTab.home) {
+            Tab("tab.home", symbol: "house", value: AppTab.home) {
                 HomeView(environment: environment)
             }
-            Tab("tab.map", systemImage: "map", value: AppTab.map) {
+            Tab("tab.map", symbol: "map", value: AppTab.map) {
                 MapHomeView(environment: environment)
             }
-            Tab("tab.places", systemImage: "mappin.and.ellipse", value: AppTab.places) {
+            Tab("tab.places", symbol: "mappin.and.ellipse", value: AppTab.places) {
                 PlacesHomeView(environment: environment)
             }
-            Tab("tab.lifehacks", systemImage: "lightbulb", value: AppTab.lifehacks) {
+            Tab("tab.lifehacks", symbol: "lightbulb", value: AppTab.lifehacks) {
                 LifehacksHomeView(environment: environment)
             }
-            Tab("tab.profile", systemImage: "person.crop.circle", value: AppTab.profile) {
+            Tab("tab.profile", symbol: "person.crop.circle", value: AppTab.profile) {
                 ProfileHomeView(environment: environment)
             }
         }

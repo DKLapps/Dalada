@@ -1,4 +1,5 @@
 import DaladaCore
+import DesignSupport
 import Foundation
 import MapLibre
 import UIKit
@@ -45,7 +46,7 @@ enum MapPlaceIcons {
         let circle = CGRect(x: shadow, y: shadow, width: diameter, height: diameter)
         let stroke: CGFloat = own ? 3 : 2
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: diameter * 0.46, weight: .semibold)
-        let symbol = UIImage(systemName: type.systemImage, withConfiguration: symbolConfig)?
+        let symbol = UIImage.symbol(type.systemImage, withConfiguration: symbolConfig)?
             .withTintColor(.white, renderingMode: .alwaysOriginal)
 
         return UIGraphicsImageRenderer(size: size).image { context in

@@ -96,7 +96,7 @@ struct PlaceReviewsSection: View {
                 Button {
                     showsForm = true
                 } label: {
-                    Label("reviews.edit", systemImage: "square.and.pencil")
+                    Label("reviews.edit", symbol: "square.and.pencil")
                         .frame(maxWidth: .infinity)
                 }
                 .dsButton(.secondary)
@@ -104,12 +104,12 @@ struct PlaceReviewsSection: View {
                 Button {
                     showsForm = true
                 } label: {
-                    Label("reviews.write", systemImage: "star")
+                    Label("reviews.write", symbol: "star")
                         .frame(maxWidth: .infinity)
                 }
                 .dsButton()
             } else {
-                Label("reviews.checkinFirst", systemImage: "mappin.circle")
+                Label("reviews.checkinFirst", symbol: "mappin.circle")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }
@@ -543,7 +543,7 @@ struct PlaceThreadsSection: View {
                 Button {
                     showsForm = true
                 } label: {
-                    Label("threads.new", systemImage: "plus.bubble")
+                    Label("threads.new", symbol: "plus.bubble")
                         .frame(maxWidth: .infinity)
                 }
                 .dsButton(.secondary)
@@ -633,7 +633,7 @@ struct ThreadsListView: View {
         .toolbar {
             if session.profile != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("threads.new", systemImage: "plus") {
+                    Button("threads.new", symbol: "plus") {
                         showsForm = true
                     }
                 }
@@ -828,7 +828,7 @@ struct ThreadView: View {
                     Button {
                         Task { await setSubscribed(!isSubscribed) }
                     } label: {
-                        Image(systemName: isSubscribed ? "bell.fill" : "bell")
+                        Image(symbol: isSubscribed ? "bell.fill" : "bell")
                     }
                     .accessibilityLabel(Text(isSubscribed ? "threads.unsubscribe" : "threads.subscribe"))
                     .sensoryFeedback(.selection, trigger: isSubscribed)
@@ -838,11 +838,11 @@ struct ThreadView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     if thread.isOwn {
                         Menu {
-                            Button("threads.delete", systemImage: "trash", role: .destructive) {
+                            Button("threads.delete", symbol: "trash", role: .destructive) {
                                 confirmsDeleteThread = true
                             }
                         } label: {
-                            Image(systemName: "ellipsis.circle")
+                            Image(symbol: "ellipsis.circle")
                                 .accessibilityLabel(Text("profile.menu"))
                         }
                     } else {

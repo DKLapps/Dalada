@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import MapEngine
 import SwiftUI
@@ -101,7 +102,7 @@ struct LiveShareRow: View {
                 if let share = live.share, live.isSharing {
                     HStack(spacing: AppSpacing.sm) {
                         // Трансляция идёт — значок «дышит» (DesignKit; без движения под Reduce Motion).
-                        Image(systemName: "dot.radiowaves.left.and.right")
+                        Image(symbol: "dot.radiowaves.left.and.right")
                             .foregroundStyle(AppColors.Status.positiveText)
                             .symbolPulse(.breathe)
                         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
@@ -123,7 +124,7 @@ struct LiveShareRow: View {
                         picked = []
                         showsPicker = true
                     } label: {
-                        Label("live.start", systemImage: "location.circle")
+                        Label("live.start", symbol: "location.circle")
                             .font(AppTypography.bodySmall)
                     }
                     .buttonStyle(.borderless)

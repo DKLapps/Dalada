@@ -1,6 +1,7 @@
 import DaladaCore
 import DaladaUI
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import MapEngine
 import SwiftUI
@@ -93,7 +94,7 @@ struct RegulationCard: View {
                     .foregroundStyle(AppColors.Text.secondary)
             }
             if regulation.gear == .amateur {
-                Label("rules.gear.amateur", systemImage: "figure.fishing")
+                Label("rules.gear.amateur", symbol: "figure.fishing")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }
@@ -124,7 +125,7 @@ struct RegulationCard: View {
                             Text(verbatim: regulation.sourceTitle + ", " + regulation.sourceClause)
                                 .multilineTextAlignment(.leading)
                         } icon: {
-                            Image(systemName: "doc.text")
+                            Image(symbol: "doc.text")
                         }
                     }
                 }
@@ -362,7 +363,7 @@ struct ZoneBanCalendar: View {
             itemsByDay: bansByDay,
             itemName: { $0.title.text(for: RulesStore.language) }
         ) { _ in
-            Image(systemName: "nosign")
+            Image(symbol: "nosign")
                 .font(.system(size: 11, weight: .bold)) // design-lint:ignore значок в клетке календаря, размер под клетку
                 .foregroundStyle(AppColors.Status.negativeText)
         }
@@ -451,7 +452,7 @@ struct PlaceRulesSection: View {
                         Label {
                             Text(verbatim: zone.name.text(for: RulesStore.language))
                         } icon: {
-                            Image(systemName: "doc.text.magnifyingglass")
+                            Image(symbol: "doc.text.magnifyingglass")
                         }
                         .font(AppTypography.bodySmall)
                     }

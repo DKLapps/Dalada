@@ -15,7 +15,7 @@ struct PlaceReportsSummaryView: View {
         Label {
             Text(text)
         } icon: {
-            Image(systemName: "chart.bar.xaxis")
+            Image(symbol: "chart.bar.xaxis")
         }
         .font(AppTypography.bodySmall)
         .foregroundStyle(AppColors.Text.secondary)
@@ -78,7 +78,7 @@ struct PlaceInfoSection: View {
     private var actions: some View {
         if canEdit {
             Button(action: onEdit) {
-                Label(LocalizedStringKey(info.isEmpty ? "place.info.add" : "place.info.edit"), systemImage: "square.and.pencil")
+                Label(LocalizedStringKey(info.isEmpty ? "place.info.add" : "place.info.edit"), symbol: "square.and.pencil")
                     .font(AppTypography.bodySmall)
             }
         } else if canSuggest {
@@ -86,19 +86,19 @@ struct PlaceInfoSection: View {
                 Button {
                     onSuggest(.edit)
                 } label: {
-                    Label("place.suggest.edit", systemImage: "square.and.pencil")
+                    Label("place.suggest.edit", symbol: "square.and.pencil")
                 }
                 Menu {
                     ForEach(PlaceSuggestionKind.problems) { kind in
                         Button(LocalizedStringKey(kind.titleKey)) { onSuggest(kind) }
                     }
                 } label: {
-                    Label("place.suggest.problem", systemImage: "exclamationmark.bubble")
+                    Label("place.suggest.problem", symbol: "exclamationmark.bubble")
                 }
             }
             .font(AppTypography.bodySmall)
             if !pendingSuggestions.isEmpty {
-                Label("place.suggest.pending", systemImage: "hourglass")
+                Label("place.suggest.pending", symbol: "hourglass")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }
@@ -219,7 +219,7 @@ private struct PlaceInfoRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
-            Image(systemName: row.systemImage)
+            Image(symbol: row.systemImage)
                 .foregroundStyle(AppColors.accent)
                 .frame(width: AppIconSize.md)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {

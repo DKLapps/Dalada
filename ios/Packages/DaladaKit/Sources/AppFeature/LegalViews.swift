@@ -31,10 +31,10 @@ struct ConsentView: View {
 
                     VStack(alignment: .leading, spacing: AppSpacing.sm) {
                         Link(destination: LegalDocuments.terms(language: language)) {
-                            Label("legal.terms", systemImage: "doc.text")
+                            Label("legal.terms", symbol: "doc.text")
                         }
                         Link(destination: LegalDocuments.privacyPolicy(language: language)) {
-                            Label("legal.privacy", systemImage: "lock.shield")
+                            Label("legal.privacy", symbol: "lock.shield")
                         }
                     }
                     .font(AppTypography.bodyEmphasis)

@@ -27,16 +27,16 @@ struct ModerationMenu: View {
     var body: some View {
         if session.profile != nil {
             Menu {
-                Button("moderation.report", systemImage: "flag") {
+                Button("moderation.report", symbol: "flag") {
                     reports = true
                 }
                 if let author, author.id != session.profile?.id {
-                    Button("moderation.block \(author.label)", systemImage: "hand.raised", role: .destructive) {
+                    Button("moderation.block \(author.label)", symbol: "hand.raised", role: .destructive) {
                         confirmsBlock = true
                     }
                 }
             } label: {
-                Image(systemName: isToolbar ? "ellipsis.circle" : "ellipsis")
+                Image(symbol: isToolbar ? "ellipsis.circle" : "ellipsis")
                     .font(isToolbar ? nil : AppTypography.caption)
                     .foregroundStyle(isToolbar ? AppColors.accent : AppColors.Text.tertiary)
                     .frame(minWidth: 28, minHeight: 28)

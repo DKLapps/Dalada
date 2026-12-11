@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -132,7 +133,7 @@ struct ArticleView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                Label(LocalizedStringKey(article.category.titleKey), systemImage: article.category.systemImage)
+                Label(LocalizedStringKey(article.category.titleKey), symbol: article.category.systemImage)
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.accent)
                 Text(verbatim: article.title.text(for: language))
@@ -152,13 +153,13 @@ struct ArticleView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 ShareLink(item: shareText) {
-                    Image(systemName: "square.and.arrow.up")
+                    Image(symbol: "square.and.arrow.up")
                         .accessibilityLabel(Text("article.share"))
                 }
                 Button {
                     store.toggleSaved(article)
                 } label: {
-                    Image(systemName: store.isSaved(article) ? "bookmark.fill" : "bookmark")
+                    Image(symbol: store.isSaved(article) ? "bookmark.fill" : "bookmark")
                         .accessibilityLabel(store.isSaved(article) ? Text("article.unsave") : Text("article.save"))
                 }
             }

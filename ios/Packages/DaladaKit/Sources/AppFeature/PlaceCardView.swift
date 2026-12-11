@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import Persistence
 import SwiftUI
@@ -120,15 +121,15 @@ struct PlaceCardView: View {
                                 subject: Text(verbatim: place.name),
                                 message: shareMessage(place)
                             ) {
-                                Label("place.share.link", systemImage: "link")
+                                Label("place.share.link", symbol: "link")
                             }
                             if place.visibility == .public, place.status == .published {
-                                Button("share.title", systemImage: "photo") {
+                                Button("share.title", symbol: "photo") {
                                     showsShareCard = true
                                 }
                             }
                         } label: {
-                            Image(systemName: "square.and.arrow.up")
+                            Image(symbol: "square.and.arrow.up")
                                 .accessibilityLabel(Text("place.share"))
                         }
                     }
@@ -137,14 +138,14 @@ struct PlaceCardView: View {
                 if case .loaded(let place) = state, place.isOwn, !isShowingSavedCopy {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            Button("place.edit.title", systemImage: "pencil") {
+                            Button("place.edit.title", symbol: "pencil") {
                                 showsEdit = true
                             }
-                            Button("place.delete", systemImage: "trash", role: .destructive) {
+                            Button("place.delete", symbol: "trash", role: .destructive) {
                                 confirmsDeletePlace = true
                             }
                         } label: {
-                            Image(systemName: "ellipsis.circle")
+                            Image(symbol: "ellipsis.circle")
                                 .accessibilityLabel(Text("place.ownMenu"))
                         }
                     }
@@ -334,7 +335,7 @@ struct PlaceCardView: View {
                         Button {
                             showsCheckin = true
                         } label: {
-                            Label("place.card.checkin", systemImage: "mappin.circle")
+                            Label("place.card.checkin", symbol: "mappin.circle")
                                 .frame(maxWidth: .infinity)
                         }
                         .dsButton()
@@ -502,7 +503,7 @@ struct PlaceCardView: View {
             )
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 if place.isEditorial {
-                    Label("place.card.editorial", systemImage: "checkmark.seal")
+                    Label("place.card.editorial", symbol: "checkmark.seal")
                         .foregroundStyle(AppColors.Text.secondary)
                 } else if let username = place.ownerUsername, !place.isOwn {
                     Text("place.card.addedBy \(username)")
@@ -720,12 +721,12 @@ struct ReportRow: View {
                 Text(verbatim: author)
                     .font(AppTypography.bodyEmphasis)
                 if isSteward {
-                    Image(systemName: "star.circle.fill")
+                    Image(symbol: "star.circle.fill")
                         .foregroundStyle(AppColors.accent)
                         .accessibilityLabel(Text("steward.title"))
                 }
                 if report.verified {
-                    Image(systemName: "checkmark.seal.fill")
+                    Image(symbol: "checkmark.seal.fill")
                         .foregroundStyle(AppColors.Status.positiveText)
                         .accessibilityLabel(Text("report.verified"))
                 }
@@ -736,13 +737,13 @@ struct ReportRow: View {
                 if report.isOwn, onEdit != nil || onDelete != nil {
                     Menu {
                         if let onEdit {
-                            Button("report.edit", systemImage: "pencil", action: onEdit)
+                            Button("report.edit", symbol: "pencil", action: onEdit)
                         }
                         if let onDelete {
-                            Button("report.delete", systemImage: "trash", role: .destructive, action: onDelete)
+                            Button("report.delete", symbol: "trash", role: .destructive, action: onDelete)
                         }
                     } label: {
-                        Image(systemName: "ellipsis")
+                        Image(symbol: "ellipsis")
                             .foregroundStyle(AppColors.Text.secondary)
                             .frame(width: 28, height: 28)
                             .contentShape(Rectangle())
