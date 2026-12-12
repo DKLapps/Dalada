@@ -22,7 +22,7 @@ let package = Package(
         // собирает Dalada с каждым своим изменением, так что новая версия уже проверена на нас).
         // Адрес — старый, dkicekeeper: CI DesignKit подменяет зависимость локальной копией по нему;
         // GitHub ведёт его на DKLapps/DesignKit.
-        .package(url: "https://github.com/dkicekeeper/DesignKit", exact: "9.0.1"),
+        .package(url: "https://github.com/dkicekeeper/DesignKit", exact: "9.2.0"),
         .package(url: "https://github.com/maplibre/maplibre-gl-native-distribution", from: "6.31.0"),
         .package(url: "https://github.com/supabase/supabase-swift", from: "2.55.3"),
         .package(url: "https://github.com/groue/GRDB.swift", from: "7.11.1"),
