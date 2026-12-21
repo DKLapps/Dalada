@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import MapEngine
 import SwiftUI
@@ -86,7 +87,7 @@ struct MapHomeView: View {
                 showsLayers = true
             } label: {
                 // Скрыта часть мест — значок с заливкой.
-                Label("map.layers", systemImage: placeFilter.isActive ? "square.3.layers.3d.top.filled" : "square.3.layers.3d")
+                Label("map.layers", symbol: placeFilter.isActive ? "square.3.layers.3d.top.filled" : "square.3.layers.3d")
                     .font(AppTypography.bodyEmphasis)
             }
             .dsButton(.secondary)
@@ -133,7 +134,7 @@ struct MapHomeView: View {
             Button {
                 locateRequest += 1
             } label: {
-                Image(systemName: "location")
+                Image(symbol: "location")
                     .font(AppTypography.bodyEmphasis)
                     .accessibilityLabel(Text("map.locate"))
             }

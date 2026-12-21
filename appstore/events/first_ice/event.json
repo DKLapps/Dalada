@@ -34,7 +34,7 @@
     "deviceFamilies": ["IPHONE"],
     "locales": ["ru", "en-US"],
     "territories": ["KAZ"],
-    "supplementalMaterialsUris": ["https://dkicekeeper.github.io/Dalada/press.html"],
+    "supplementalMaterialsUris": ["https://dklapps.github.io/Dalada/press.html"],
     "description": "Dalada is a free, ad-free map for fishing and the outdoors across Kazakhstan, in Kazakh, Russian and English. It launched on 1 November 2026. On 1 December we start “First ice”, an in-app event for the ice fishing season: a curated collection of well-known waters for ice fishing from Bukhtarma and Zaysan in the east to Kapshagay and Balkhash in the south, the 2026 fishing bans of all eight basins on the map, an offline map for places without a signal, and a guide to when the ice is safe. Ice fishing is one of the most popular winter pastimes in Kazakhstan, and local information is scattered across chats and government orders — Dalada puts it on one map. Places people mark stay private unless they choose to share them; the app has no behavioural analytics.",
     "notes": "Independent developer from Kazakhstan. The app is fully localized in Kazakh (Cyrillic). Privacy-first: approximate places, privacy zones and per-item visibility."
   }

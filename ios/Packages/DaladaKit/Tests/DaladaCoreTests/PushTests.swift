@@ -36,7 +36,7 @@ struct PushTests {
         #expect(TripInviteLink.token(from: url) == token)
         #expect(TripInviteLink.token(from: URL(string: "dalada://trip-invite/short")!) == nil)
         #expect(TripInviteLink.token(from: URL(string: "dalada://trip/" + token)!) == nil)
-        #expect(WebLink.tripInvite(token).absoluteString == "https://dkicekeeper.github.io/Dalada/s/?invite=" + token)
+        #expect(WebLink.tripInvite(token).absoluteString == "https://dklapps.github.io/Dalada/s/?invite=" + token)
     }
 
     @Test func placeCommentsLink() throws {

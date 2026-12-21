@@ -9,7 +9,7 @@ public enum LegalDocuments {
 
     public static let supportEmail = "dakacom@gmail.com"
 
-    static let baseURL = URL(string: "https://dkicekeeper.github.io/Dalada/")!
+    static let baseURL = URL(string: "https://dklapps.github.io/Dalada/")!
 
     public static func privacyPolicy(language: String) -> URL { page("privacy-policy.html", language) }
 

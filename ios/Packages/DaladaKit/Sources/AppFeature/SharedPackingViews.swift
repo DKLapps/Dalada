@@ -59,7 +59,7 @@ struct SharedPackingsView: View {
                     Button {
                         showsShare = true
                     } label: {
-                        Image(systemName: "plus")
+                        Image(symbol: "plus")
                             .accessibilityLabel(Text("sharedPacking.share"))
                     }
                 }
@@ -323,7 +323,7 @@ struct SharedPackingView: View {
                                     .padding(.vertical, AppSpacing.md)
                                     .contextMenu {
                                         if canDelete(item) {
-                                            Button("sharedPacking.deleteItem", systemImage: "trash", role: .destructive) {
+                                            Button("sharedPacking.deleteItem", symbol: "trash", role: .destructive) {
                                                 Task { await act { try await $0.deletePackingItem(item.id) } }
                                             }
                                         }
@@ -358,11 +358,11 @@ struct SharedPackingView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button(leaveTitle, systemImage: isOwner ? "trash" : "rectangle.portrait.and.arrow.right", role: .destructive) {
+                    Button(leaveTitle, symbol: isOwner ? "trash" : "rectangle.portrait.and.arrow.right", role: .destructive) {
                         confirmsLeave = true
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
+                    Image(symbol: "ellipsis")
                         .accessibilityLabel(Text("sharedPacking.menu"))
                 }
             }
@@ -436,7 +436,7 @@ struct SharedPackingView: View {
             Button {
                 Task { await act { try await $0.takePackingItem(item.id, take: false) } }
             } label: {
-                Label("sharedPacking.mine", systemImage: "hand.raised.fill")
+                Label("sharedPacking.mine", symbol: "hand.raised.fill")
                     .font(AppTypography.bodySmall)
             }
             .buttonStyle(.borderless)

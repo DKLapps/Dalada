@@ -73,6 +73,10 @@ public enum AppBootstrap {
         // решение владельца 2026-11-23: меньше стекла). Кнопки, таб-бар, меню «+» на карте и поле
         // сообщения остаются стеклом. Тоже до первого экрана.
         DesignKitTheme.surface = .fill
+        // Иконки — Phosphor (DesignKit 8.29.0, решение владельца 2026-12-09): всё, что рисуется по
+        // имени символа, берёт пару Phosphor из `DesignKitPhosphor`, где её нет — символ Apple.
+        // Расширение виджетов ставит то же в `WidgetBootstrap`.
+        DesignKitTheme.symbols = .phosphor
         // Шрифт Inter из DesignKit должен быть зарегистрирован до первого экрана.
         DesignKitFonts.registerIfNeeded()
         // Фото по ссылке (`RemotePhoto` DesignKit) грузит и держит кэш Dalada: ключ — путь в

@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 import Sync
@@ -69,7 +70,7 @@ struct PendingReportRow: View {
                 Label {
                     Text(verbatim: "\(item.photoCount)")
                 } icon: {
-                    Image(systemName: "photo.on.rectangle")
+                    Image(symbol: "photo.on.rectangle")
                 }
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Text.secondary)
@@ -102,7 +103,7 @@ struct PendingQueueSection: View {
                 SectionHeader(String(localized: "pending.title")) {
                     if sync.isSending {
                         // Отправка идёт — слои значка загораются по очереди (DesignKit).
-                        Image(systemName: "arrow.triangle.2.circlepath")
+                        Image(symbol: "arrow.triangle.2.circlepath")
                             .foregroundStyle(AppColors.accent)
                             .symbolPulse(.working)
                             .accessibilityLabel(Text("pending.sending"))

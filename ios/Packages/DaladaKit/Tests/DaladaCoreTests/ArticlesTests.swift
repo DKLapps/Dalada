@@ -60,7 +60,7 @@ struct ArticlesTests {
             summary: LocalizedText(ru: "С", kk: "", en: "S"),
             body: LocalizedText(ru: "Текст", kk: "", en: "Text")
         )
-        let base = "https://dkicekeeper.github.io/Dalada/a/ice_safety/"
+        let base = "https://dklapps.github.io/Dalada/a/ice_safety/"
         #expect(WebLink.article(article, language: "ru")?.absoluteString == base)
         #expect(WebLink.article(article, language: "en")?.absoluteString == base + "en.html")
         #expect(WebLink.article(article, language: "kk")?.absoluteString == base, "нет перевода — русская страница")

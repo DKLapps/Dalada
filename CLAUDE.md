@@ -65,13 +65,14 @@ iOS собирается только на Mac (Xcode 27 — iOS 27 SDK, мин�
 
 ## Компоненты интерфейса: DesignKit или Dalada
 
-Дизайн-система — пакет [DesignKit](https://github.com/dkicekeeper/DesignKit) (общий с Tenra). Перед
+Дизайн-система — пакет [DesignKit](https://github.com/DKLapps/DesignKit) (общий с Tenra). Перед
 тем как писать новый компонент, ищи готовый в DesignKit: Gallery в TestFlight (у каждого компонента —
 стили, состояния и скелетон) и `docs/design-system.md` в DesignKit (§0 — полный список). Что уже
 есть для задач Dalada:
 
 | Нужно | В DesignKit |
 |---|---|
+| Иконки | с DesignKit 8.29.0 — **Phosphor** (решение владельца 2026-12-09): `DesignKitTheme.symbols = .phosphor` в `AppBootstrap` и в `WidgetBootstrap` (расширение виджетов). Имена в коде и данных — Apple-овские (`"fish"`, `place.type.systemImage`); свои символы — `Image(symbol:)`, `UIImage.symbol(_:)`, `symbol:` у `Label` / `Button` / `Menu` / `Tab` (линт `system-symbol` предупреждает о `systemName:` / `systemImage:`), где у Phosphor пары нет — рисуется символ Apple. Каталог — продукт `DesignKitPhosphor` у `AppFeature` и `TripLiveActivity` (без него `.phosphor` молча рисует Apple; CI iOS проверяет, что он в приложении и в расширении). `systemImageName:` у App Shortcuts остаётся Apple |
 | Поверхности | с DesignKit 8.12.0 карточки, секции, чипы, плитки и плашки иконок — **серая заливка**, а не Liquid Glass: `DesignKitTheme.surface = .fill` в `AppEnvironment` (решение владельца 2026-11-23: меньше стекла). Кнопки, таб-бар, меню «+» на карте (`GlassActionMenu`) и поле сообщения остаются стеклом; панель записи поездки поверх карты — материал. Страница под карточками — белая (`AppColors.Background.page`; до DesignKit 8.21.0 `base`), иначе серое сольётся. Своё серое внутри карточки — `AppColors.Background.container` / `.containerStrong` (8.21.0; до неё `.surfaceNeutral1` / `.surfaceNeutral2`), где нужен `Color` — `surface.container` из `@Environment(\.surfaceStyle)`, не `AppColors.bgCard` / `bgMuted` (на серой карточке пропадают) |
 | Кнопки, карточки, строки | `DSButton` (иконка, загрузка, роль, размер), `cardStyle`, `UniversalRow` (деталь — `config: .info, accessory: .info(…)`), `DisclosureChevron` |
 | Строка своего предмета | `ItemRow` (3.6.0): значок в кружке (`.symbol`) или сверху (`.glyph`), заголовок, описание, строки фактов `MetaLine` («12 окт. · 14,2 км · 3 ч», через «·»; ярлыки со значками — `separator: .space`), аксессуар справа; так нарисованы поездки, места, статьи, снаряжение. Факты под заголовком в других местах — тоже `MetaLine` |
@@ -80,7 +81,7 @@ iOS собирается только на Mac (Xcode 27 — iOS 27 SDK, мин�
 | Выбор | `ChipPicker` (`allTitle:` — чип «Все», `inset: AppSpacing.lg` — в карточке формы), `SegmentedPicker`, `SelectionIndicator` |
 | Загрузка, пусто, ошибка | скелетоны (ниже), `EmptyState`, `RecommendationBox`, `LinearProgressBar(value:)`; низ списка, который грузится страницами, — `LoadMoreFooter(state:onLoad:)` (4.1.0: сам просит следующую страницу, скелетоны, «Повторить», конец), раньше конца — `.onReachEnd(of:in:threshold:)` |
 | Формы | `EditSheetContainer(wrapInForm: false)` (✕ и ✓ в тулбаре, `isSaving:` — индикатор вместо ✓, `saveTitle:` — имя ✓ для VoiceOver) поверх `ScrollView` с карточками `FormSection` (с DesignKit 8.0.0 — одна карточка, с 8.12.0 у Dalada серая, разделители под текстом строк рисует сама секция, `Divider()` между строками не ставим; чипы с `inset:` и ленты фото с `.fullWidthRow()` идут под край карточки); строки `FormTextField(style: .row / .rowMultiline)` и `UniversalRow` с аксессуаром (7.0.0, одна строка вместо двенадцати): `.menu`, `.picker` (длинный список с поиском), `.stepper`, `.date`, `.slider`, `.toggle`, `.action`, `.checkmark`, `role: .destructive` для удаления; `config` по умолчанию `.standard` (карточка); подпись-строка для `PhotosPicker` — `UniversalRow` без аксессуара с `.contentShape(Rectangle())`; ошибки — `InlineStatusText`; у поля с лимитом в модели — `limit:` (4.1.0, `FormTextField` и `MessageComposer`: «980/1000» с 80% лимита). Системный `Form` в новых экранах не используем |
-| Экраны и списки | с DesignKit 8.0.0 — один вид: белая страница, `ScrollView` из карточек `FormSection` и карточек (`List` не используем, кроме лент карточек: отзывы, обсуждения, комментарии). Свои вещи (экипировка, чеклисты, зоны) — `CardList(layout: .section)` с одним набором действий: тап открывает, долгое нажатие — «Изменить» и «Удалить» (`common.edit` / `common.delete`, удаление с подтверждением), в панели `.cardListToolbar` — выбор нескольких (`common.deleteSelectedConfirm`), свой порядок и «+». Смахиваний нет. Свой порядок — `sort_order` у `gear_items` и `checklists` (`ListsStore.moveGear` / `moveOwnLists`). Строка-кнопка или ссылка в секции ставит `.rowDividerInset(…)` на себя (метка не передаёт отступ наружу; `ItemRowMetrics.symbolInset` — после кружка `ItemRow` или аватара) Обновить потягиванием — `.dsRefreshable { … }` (8.21.0: ртуть из Dynamic Island) на самом `ScrollView` или `List`, не системный `.refreshable` (линт DesignKit предупреждает) |
+| Экраны и списки | с DesignKit 8.0.0 — один вид: белая страница, `ScrollView` из карточек `FormSection` и карточек (`List` не используем, кроме лент карточек: отзывы, обсуждения, комментарии). Свои вещи (экипировка, чеклисты, зоны) — `CardList(layout: .section)` с одним набором действий: тап открывает, долгое нажатие — «Изменить» и «Удалить» (`common.edit` / `common.delete`, удаление с подтверждением), в панели `.cardListToolbar` — выбор нескольких (`common.deleteSelectedConfirm`), свой порядок и «+». Смахиваний нет. Свой порядок — `sort_order` у `gear_items` и `checklists` (`ListsStore.moveGear` / `moveOwnLists`). Строка-кнопка или ссылка в секции ставит `.rowDividerInset(…)` на себя (метка не передаёт отступ наружу; `ItemRowMetrics.symbolInset` — после кружка `ItemRow` или аватара) Часть экрана, которая сворачивается (участники поездки под аватарами, секция «Дополнительно» формы), — `ExpandableSection` и `FormSection(header:isExpanded:)` (8.25.0), не `DisclosureGroup`: тот обрезает карточки. Обновить потягиванием — `.dsRefreshable { … }` (8.21.0: ртуть из Dynamic Island) на самом `ScrollView` или `List`, не системный `.refreshable` (линт DesignKit предупреждает) |
 | Поиск | системный `.searchable`; недавние запросы и подсказки под полем — `.dsSearchSuggestions` (3.5.0), недавние запросы экран хранит в `@AppStorage` под своим ключом (`places.recentSearches`, `friends.recentSearches`) |
 | Заголовки разделов | `SectionHeader`; с 3.2.0 он рисует `systemImage` в любом стиле (раньше только в `.large`), поэтому заголовки Dalada — без значка, пока он не нужен на экране |
 | Люди и сообщество | `Avatar`, `PersonRow` (`style: .card` — шапка профиля), `CommentRow`, `ThreadCard`, `ReviewCard`, `ReactionButton`, поле сообщения `MessageComposer`. Ответы в обсуждениях и комментарии — `CommentRow` (автор, аватар, цитата, «респект», время у каждого), а не `MessageBubble` и `ConversationDivider`: те для переписки двоих, а её в Dalada нет |
@@ -146,7 +147,7 @@ iOS собирается только на Mac (Xcode 27 — iOS 27 SDK, мин�
 Признаки, что компонент остаётся в Dalada: в названии слово предметной области (Place, Trip,
 Catch, Rule, Gear), или он сам загружает данные и управляет навигацией. Новая версия DesignKit
 приходит сама (workflow **DesignKit update**). Что добавлено и изменилось в каждой версии и как на
-неё перейти: [CHANGELOG.md](https://github.com/dkicekeeper/DesignKit/blob/main/CHANGELOG.md)
+неё перейти: [CHANGELOG.md](https://github.com/DKLapps/DesignKit/blob/main/CHANGELOG.md)
 DesignKit (тот же текст: её release notes и экран Updates в Gallery). Визуальные изменения в
 разделе **Changed**, замены старого на новое в **Migration**.
 
@@ -156,7 +157,7 @@ DesignKit (тот же текст: её release notes и экран Updates в G
 `Secrets.example.xcconfig`. Service role key — никогда в приложении и в репозитории.
 
 <!-- designkit:agents:start -->
-<!-- From DesignKit 8.23.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
+<!-- From DesignKit 9.11.2, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
 
 ## DesignKit for an app's agent
 
@@ -181,15 +182,19 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
 1. Tokens, never raw values: `AppColors`, `AppTypography`, `AppSpacing`, `AppRadius`,
    `AppIconSize`, `AppLayout`, `AppAnimation` / `AppMotion`. Colours by role, one name each
    (docs/design-system.md, "Which colour where"): `AppColors.Text.*`, `.Background.*`,
-   `.Status.*`, `.Border.*`, `.Data`, and the flat `accent` / `accentFill` only; the 1.x flat
-   names (`textSecondary`, `success`, `bgCard`, …) and `CategoryColors` are deprecated. Text in
+   `.Status.*`, `.Border.*`, `.Data`, and the flat `accent` / `accentFill` only. Text in
    the accent is `AppColors.Text.action`; status text `AppColors.Status.*Text` (4.5:1); a colour
    of your own as text is `AppColors.readable(color)` on `AppColors.pale(color)`; a shape inside
    a card is `AppColors.Background.container` / `.containerStrong`; a ring or a disc that cuts a
    shape out (round an avatar, a chart's point) is `.surfaceBackground`, never the page's colour.
    Money colours (income, a transfer) are the app's own, passed to the components.
 2. Every symbol is an `Icon`: a glyph under 44 pt, a tile on its plate from 44 pt. iOS's own bars,
-   menus, tabs and segments, and a symbol inside a line of text, stay `Image` / `Label`.
+   menus, tabs and segments, and a symbol inside a line of text, stay `Image` / `Label`. A symbol
+   is named as Apple names it and drawn through DesignKit, so `DesignKitTheme.symbols` (Phosphor's
+   icons by default, or Apple's) reaches it: `Image(symbol:)`, `UIImage.symbol(_:)`, `symbol:` on
+   `Label`, `Button`, `Menu`, `Toggle`, `Tab`; never `systemName:` / `systemImage:`. Siri and App
+   Shortcuts (`systemImageName:`) keep Apple's. Every target that shows symbols (the app, each
+   extension) links the `DesignKitPhosphor` product, or its symbols stay Apple's.
 3. A form or settings list is `FormSection` cards of `UniversalRow(_:icon:accessory:)`; the
    section draws the dividers. No system `Form`. The cards are Liquid Glass, or a grey fill when
    the app sets `DesignKitTheme.surface = .fill` (8.12.0); no glass or grey of your own.
@@ -200,7 +205,8 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    system's `.refreshable`.
 6. An outcome that comes and goes is spoken: `MessageBanner` and the failure states of
    DesignKit's components do it; an app's own outcome calls `AccessibilityAnnouncer.announce(_:)`.
-7. Motion through DesignKit (`AppMotion` springs, `.popIn`, `.riseIn`, effects); everything stops
+7. Motion through DesignKit (`AppMotion` springs, `.popIn`, `.riseIn`, effects); what leaves goes
+   quicker on `AppAnimation.exit` (`.transition(.quickExit(.riseIn))`), a tooltip or a menu at once; everything stops
    under Reduce Motion and `.designKitMotion(false)`.
 8. On an iPad or a Mac a scrolling screen keeps to a column: `.readableWidth()` after
    `.screenPadding()` (8.13.0); a detail screen puts its summaries beside the main column in
@@ -222,13 +228,14 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
 | Explain a number | `InfoTip` / `.infoTip(_:title:)` |
 | A value over what was tapped, a coachmark | `Tooltip`, `.spotlight` |
 | A state that lasts | `StatusBanner` |
-| An outcome that comes and goes | `MessageBanner` |
+| An outcome that comes and goes | `.messageBanner($message, type:)`: a `MessageBanner` over the whole app, an open sheet included (8.27.0) |
 | Nothing here, or loading failed | `EmptyState` (`.error` with Retry) |
 | Loading | the component's `<Name>Skeleton`, `.skeletonReveal` when it gives way |
-| A chat | `MessageBubble` (`markdown:`, `time:`, `status:`), `ConversationDivider`, `MessageComposer`, `TypingIndicator`, `SuggestionChips` |
-| Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md) |
+| A chat | `MessageBubble` (`markdown:`, `time:`, `status:`), `ConversationDivider`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`; what the assistant did, `ActionLog` |
+| Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md); several series in `AppColors.Data.categorical(index)`, never colours of your own |
 | Progress | `ProgressRing`, `LinearProgressBar`, `LimitProgressCard`, `StepTracker` |
-| People | `Avatar`, `AvatarGroup`, `PersonRow`, `CommentRow` |
+| People | `Avatar` (`status:` a dot for online, 8.27.0), `AvatarGroup`, `PersonRow`, `CommentRow` |
+| Tags or chips that should not take the screen | `ChipFlow` (rows up to `maxRows`, the rest "+N", 8.27.0) |
 | Photos | `RemotePhoto`, `PhotoTile`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer` |
 | Edit sheet | `EditSheetContainer`, `EditableHero`, `AmountEntrySheet` |
 | The top of a detail screen | `HeroSection`; on colour `.heroBackground(color)`, on a picture `.heroBackground(clearHeight:picture:)` (8.14.0), with `.heroScrollEdge()` on the scroll view |
@@ -244,18 +251,21 @@ python3 <DesignKit>/scripts/designkit_lint.py all --source <the app's Swift fold
 
 `tokens` finds raw design values, swipe actions and the system `Form` (against the app's
 `scripts/design-lint-baseline.json`); `section-rows` finds section rows without their own padding
-or divider inset. A major DesignKit version: `scripts/migrate.py --from <old> --to <new> --source …`
+or divider inset; `system-symbol` finds the symbols drawn past DesignKit
+(`Image(systemName:)`, `systemImage:`) and `system-refreshable` the system's `.refreshable`
+(errors since 9.0.0), and `scripts/migrate.py --rules symbols --source … --apply` rewrites the
+symbols. A major DesignKit version: `scripts/migrate.py --from <old> --to <new> --source …`
 rewrites what it can and leaves `TODO(DesignKit X.0)` where `docs/migration-X.0.md` needs a person.
 
 <!-- designkit:agents:end -->
 
 <!-- warehouse:standard:start -->
-<!-- Стандарт Warehouse, версия 1. Не править здесь: блок переписывает workflow standard.yml из standard/agents.md репозитория Warehouse, который собирается из standard/guides/. -->
+<!-- Стандарт Warehouse, версия 3. Не править здесь: блок переписывает workflow standard.yml из standard/agents.md репозитория Warehouse, который собирается из standard/guides/. -->
 
 ## Стандарт ведения проекта
 
 Один порядок во всех проектах владельца. Правила целиком, с причинами и способами проверки, — в
-[гайдлайнах](https://github.com/dkicekeeper/Warehouse/tree/main/standard/guides) репозитория Warehouse (их же показывает сайт Warehouse, раздел «Гайдлайны»);
+[гайдлайнах](https://github.com/DKLapps/Warehouse/tree/main/standard/guides) репозитория Warehouse (их же показывает сайт Warehouse, раздел «Гайдлайны»);
 номер в скобках, например (DOC-2), — номер правила там. Документы проверяет CI (workflow
 `standard.yml`); локально: `python3 -I <Warehouse>/standard/lint.py --root .`
 
@@ -334,7 +344,9 @@ dropped), `kind` (design | plan), `created`, `updated`, `approved` (дата о�
 
 **Паспорт** `docs/project.md`: `name`, `stage` (idea | development | beta | live | maintenance),
 `kind` (ios-app | web | library | service), `platforms: [ios]`, `standard: 1`, `links:` с
-вложенными `store`, `site`, `testflight`; ниже — что это, для кого и чем проект занят сейчас.
+вложенными `store`, `site`, `testflight`, и, когда у проекта есть ближайшая веха, `next:` с
+вложенными `title` и `date` (ГГГГ-ММ-ДД, если срок есть); ниже — что это, для кого и чем проект
+занят сейчас.
 
 Закрытое живёт только в архиве: задача `done` или `dropped` — в `docs/archive/backlog/`, план
 `done` или `dropped` — в `docs/archive/plans/`, решение `superseded` — в
@@ -368,26 +380,16 @@ dropped), `kind` (design | plan), `created`, `updated`, `approved` (дата о�
 **Начало работы.** Прочитай `docs/project.md`. Найди задачу в `docs/backlog/` или создай её.
 Проверь DoR. В своей рабочей ветке поставь `status: in-progress`, `branch` и обнови `updated`.
 
-**Завершение.** Пройди DoD по пунктам. Закончи сообщение строкой состояния (ниже).
+**Завершение.** Пройди DoD по пунктам.
 
 **Новый проект.** Скопируй `standard/template/` из Warehouse. Заполни `docs/project.md`. Запиши
-первую задачу. Добавь `.github/workflows/standard.yml` (копия `standard/workflow.yml`) и хук
-отчёта сессии (`hooks/` в Warehouse).
+первую задачу. Добавь `.github/workflows/standard.yml` (копия `standard/workflow.yml`).
 
 ### Сессии Claude
 
-#### Строка состояния для Warehouse
+#### PR
 
-Каждое сообщение, после которого ты останавливаешься, заканчивай отдельной последней строкой
-(SES-1):
-
-`Статус: <состояние> — <одна строка>`
-
-- `ждёт владельца` — без владельца дальше нельзя: что именно от него нужно (решение, мерж, проверка на устройстве, секрет).
-- `работаю` — ты остановился, но вернёшься сам: чего ждёшь (CI, событие PR, таймер). Если следишь за PR и чинишь его — `работаю — слежу за PR #N` (SES-3).
-- `готово` — работа закончена и от владельца ничего не нужно: что сделано.
-
-Строку читает сервис Warehouse и показывает владельцу; без неё сессия попадает в список «без статуса».
+- Открыл PR — следи за ним, пока CI не зелёный и он не смержен; красный CI чини сам (SES-3).
 
 ### Сборки и CI
 
@@ -405,8 +407,9 @@ dropped), `kind` (design | plan), `created`, `updated`, `approved` (дата о�
 ### Выпуск приложений
 
 **Выпуск** (приложения). Версия поднята (REL-2). Заметки к выпуску на всех языках проекта
-(REL-3). Сборка в TestFlight из зелёного `main` (REL-1). Шаги владельца перечислены в строке
-состояния (REL-4). Подробности проекта — в его `docs/release.md`.
+(REL-3). Сборка в TestFlight из зелёного `main` (REL-1), Xcode 27 и новее: iOS 27 SDK (REL-7).
+Шаги владельца перечислены в строке состояния (REL-4). Подробности проекта — в его
+`docs/release.md`.
 
 ### Дизайн-системы
 

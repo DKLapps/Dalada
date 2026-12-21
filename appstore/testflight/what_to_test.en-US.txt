@@ -1,5 +1,6 @@
 This is version 1.0.4. Please check the main things:
 
+• New icons: one Phosphor set on every screen, on the map and in the trip recording’s Live Activity. Check that every icon is there and reads well: the tabs, the “+” menu on the map, place markers on the map, buttons and rows, the Live Activity on the Lock Screen and in the Dynamic Island.
 • A new look: cards and sections on every screen are grey on the white page, with no “glass” (the places map, the feed, the profile, the report, trip and place forms, settings). Check that everything reads in light and dark mode: icons, text fields, progress bars, place photos and the track preview in posts. Buttons, the tab bar, the “+” menu on the map and the message field stay glass.
 • Email sign-in: the password field shows on the grey card just like the email field.
 • Times such as “5 min ago” in a thread’s header and in a place’s reports update by themselves; older ones show a date. With VoiceOver, “Saved” is spoken after a review, a report or a place is saved.

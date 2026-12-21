@@ -23,7 +23,7 @@ struct ContributionCard: View {
                         showsDetails = true
                     } label: {
                         HStack(spacing: AppSpacing.md) {
-                            Image(systemName: contribution.level.systemImage)
+                            Image(symbol: contribution.level.systemImage)
                                 .font(.system(size: AppIconSize.lg))
                                 .foregroundStyle(AppColors.accent)
                                 .frame(width: AppIconSize.xxl)
@@ -51,7 +51,7 @@ struct ContributionCard: View {
                             Label {
                                 Text("level.review \(contribution.reviewQueue)")
                             } icon: {
-                                Image(systemName: "checkmark.seal")
+                                Image(symbol: "checkmark.seal")
                             }
                             .font(AppTypography.bodySmall)
                         }

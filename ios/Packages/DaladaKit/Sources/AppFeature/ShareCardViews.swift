@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 import UIKit
@@ -41,7 +42,7 @@ struct TripShareCardView: View {
     var body: some View {
         DaladaShareCardFrame(format: format) {
             VStack(alignment: .leading, spacing: 6) {
-                Label(LocalizedStringKey(card.activity.titleKey), systemImage: card.activity.systemImage)
+                Label(LocalizedStringKey(card.activity.titleKey), symbol: card.activity.systemImage)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(ShareCard.Style.dalada.accent)
                 Text(verbatim: card.title)
@@ -71,7 +72,7 @@ struct TripShareCardView: View {
     private var track: some View {
         let lines = TrackPreview.normalized(card.segments)
         if lines.isEmpty {
-            Image(systemName: card.activity.systemImage)
+            Image(symbol: card.activity.systemImage)
                 .font(.system(size: 96))
                 .foregroundStyle(ShareCard.Style.dalada.accent.opacity(0.5))
         } else {
@@ -98,7 +99,7 @@ struct CatchShareCardView: View {
         DaladaShareCardFrame(format: format, photo: photo) {
             Spacer(minLength: 0)
             if photo == nil {
-                Image(systemName: "fish.fill")
+                Image(symbol: "fish.fill")
                     .font(.system(size: 110))
                     .foregroundStyle(ShareCard.Style.dalada.accent.opacity(0.85))
                     .frame(maxWidth: .infinity)
@@ -118,7 +119,7 @@ struct CatchShareCardView: View {
                         .monospacedDigit()
                 }
                 if card.released {
-                    Label("catch.released", systemImage: "arrow.uturn.backward.circle")
+                    Label("catch.released", symbol: "arrow.uturn.backward.circle")
                         .font(.system(size: 15, weight: .medium))
                 }
                 Text(verbatim: details)
@@ -170,7 +171,7 @@ struct PlaceShareCardView: View {
         DaladaShareCardFrame(format: format, photo: card.photo) {
             Spacer(minLength: 0)
             if card.photo == nil {
-                Image(systemName: card.type.systemImage)
+                Image(symbol: card.type.systemImage)
                     .font(.system(size: 110))
                     .foregroundStyle(ShareCard.Style.dalada.accent.opacity(0.85))
                     .frame(maxWidth: .infinity)
@@ -188,7 +189,7 @@ struct PlaceShareCardView: View {
                     Label {
                         Text("share.place.rating \(rating.formatted(.number.precision(.fractionLength(1)))) \(card.reviewsCount)")
                     } icon: {
-                        Image(systemName: "star.fill")
+                        Image(symbol: "star.fill")
                             .foregroundStyle(.yellow)
                     }
                     .font(.system(size: 17, weight: .semibold))
@@ -213,7 +214,7 @@ struct TripShareCardButton: View {
         Button {
             showsSheet = true
         } label: {
-            Image(systemName: "square.and.arrow.up")
+            Image(symbol: "square.and.arrow.up")
                 .accessibilityLabel(Text("share.title"))
         }
         .sheet(isPresented: $showsSheet) {
@@ -270,7 +271,7 @@ struct CatchShareCardButton: View {
         Button {
             showsSheet = true
         } label: {
-            Image(systemName: "square.and.arrow.up")
+            Image(symbol: "square.and.arrow.up")
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.accent)
                 .frame(minWidth: 28, minHeight: 28)

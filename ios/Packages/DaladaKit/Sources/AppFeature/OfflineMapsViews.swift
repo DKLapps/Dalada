@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import MapEngine
 import SwiftUI
@@ -115,7 +116,7 @@ struct OfflineRegionRow: View {
         .padding(.vertical, AppSpacing.md)
         .contextMenu {
             if hasData {
-                Button("offlineMaps.delete", systemImage: "trash", role: .destructive, action: remove)
+                Button("offlineMaps.delete", symbol: "trash", role: .destructive, action: remove)
             }
         }
     }

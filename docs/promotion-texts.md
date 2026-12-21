@@ -76,7 +76,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 
 **Publish date:** range 1–31 December 2026. **Countries:** Kazakhstan. **In-App Events:** прикрепить
 «First ice 2026», когда Apple его одобрит. **Supplemental materials:** пресс-страница
-`https://dkicekeeper.github.io/Dalada/press.html`.
+`https://dklapps.github.io/Dalada/press.html`.
 
 **Helpful details:** independent developer from Kazakhstan; the app is fully localized in Kazakh
 (Cyrillic); privacy-first: approximate places, privacy zones, per-item visibility.
@@ -149,7 +149,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > широко на кромку, выбирайтесь туда, откуда пришли, и откатывайтесь. Помощь — 112.
 >
 > Следите за предупреждениями МЧС. Полностью — в приложении («Лайфхаки» → «Безопасность на льду») и на
-> сайте: https://dkicekeeper.github.io/Dalada/a/ice_safety/
+> сайте: https://dklapps.github.io/Dalada/a/ice_safety/
 
 ### Пост 3 — подборка «Подлёдная рыбалка»
 
@@ -186,7 +186,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > датами, а в карточке места — «Правила здесь». Сохраните свои места — Dalada напомнит, когда рядом
 > начнётся запрет (уведомление «Запреты рядом с моими местами»).
 >
-> Все сроки по бассейнам и что действует сегодня — https://dkicekeeper.github.io/Dalada/rules/
+> Все сроки по бассейнам и что действует сегодня — https://dklapps.github.io/Dalada/rules/
 >
 > Правила 2027 года выходят весной — на карте они будут в день публикации приказа.
 
@@ -197,7 +197,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > водохранилищах, на Ертисе ниже Усть-Каменогорской и Шульбинской ГЭС до Павлодарской области.
 > Круглый год в бассейне действуют зоны покоя и запрет на осетровых.
 >
-> Сроки и источники — https://dkicekeeper.github.io/Dalada/rules/#zaysan_ertis, на карте — в Dalada:
+> Сроки и источники — https://dklapps.github.io/Dalada/rules/#zaysan_ertis, на карте — в Dalada:
 > кнопка «Запреты».
 
 ### Пост 8 — что водится на вашем озере
@@ -207,7 +207,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > рельефа.
 >
 > Например, озеро Шалкар под Кокшетау: слабосолёное, глубина до 11 м; исконная рыба — окунь, вселены
-> ряпушка, пелядь, карп и карась. https://dkicekeeper.github.io/Dalada/p/b41f7ef0-5221-4350-88ec-125f6568f9ed/
+> ряпушка, пелядь, карп и карась. https://dklapps.github.io/Dalada/p/b41f7ef0-5221-4350-88ec-125f6568f9ed/
 >
 > Знаете своё озеро лучше? Нажмите «Предложить правку» в карточке или сделайте отчёт «Я здесь» с
 > уловом — это лучшее доказательство, что рыба есть.
@@ -229,7 +229,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 >
 > В карточке озера в Dalada так и написано: не купайтесь, не ловите и не ешьте здесь рыбу. Таких
 > предупреждений на карте несколько — например, на Тенгизе в Коргалжынском заповеднике рыбы нет, а
-> рыбалка запрещена. https://dkicekeeper.github.io/Dalada/p/0214e172-b506-4325-885e-5c319447ead3/
+> рыбалка запрещена. https://dklapps.github.io/Dalada/p/0214e172-b506-4325-885e-5c319447ead3/
 
 ### Пост 11 — «Первый лёд» в App Store (17 ноября)
 
@@ -254,7 +254,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > 32 — на Бухтарме, 25 — в Нура-Сарысуском бассейне.
 >
 > Как устроена жерлица, где её ставить и когда подсекать — в новой статье:
-> https://dkicekeeper.github.io/Dalada/a/pike_tip_ups/
+> https://dklapps.github.io/Dalada/a/pike_tip_ups/
 
 ### Пост 14 — зимний судак и что запрещено зимой
 
@@ -263,7 +263,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > ГЭС до 10 декабря запрещена любая рыбалка, даже если лёд уже встал.
 >
 > Блёсны, балансиры, игра приманкой и мера судака по бассейнам — в статье:
-> https://dkicekeeper.github.io/Dalada/a/zander_winter/
+> https://dklapps.github.io/Dalada/a/zander_winter/
 
 ### Пост 15 — промысловая мера теперь везде
 
@@ -272,7 +272,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > области — от 26. Теперь Dalada знает меру во всех восьми бассейнах: укажите в отчёте длину — и
 > приложение подскажет, если рыбу нужно отпустить.
 >
-> Все меры по бассейнам — https://dkicekeeper.github.io/Dalada/rules/
+> Все меры по бассейнам — https://dklapps.github.io/Dalada/rules/
 
 ### Пост 16 — окунь со льда
 
@@ -281,7 +281,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > рыболовства нет, но мелочь лучше отпустить. А на зимовальных ямах зимой ловить нельзя.
 >
 > Мормышка, балансир, блесна и как ими играть — в статье:
-> https://dkicekeeper.github.io/Dalada/a/perch_ice/
+> https://dklapps.github.io/Dalada/a/perch_ice/
 
 ### Пост 17 — место недели: озеро Каинды
 
@@ -291,7 +291,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > «Водоёмы рядом с Алматы». Это национальный парк «Көлсай көлдері»: ловить рыбу — только по его
 > правилам.
 >
-> https://dkicekeeper.github.io/Dalada/p/f5d3fb79-ac06-4a62-a39f-484da2360283/
+> https://dklapps.github.io/Dalada/p/f5d3fb79-ac06-4a62-a39f-484da2360283/
 
 ### Пост 18 — место недели: Зеркальное в Каркаралах
 
@@ -308,7 +308,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > областях налима меньше 45 см нужно отпустить.
 >
 > Где искать налима, донка и стукалка, как не потеряться ночью на льду — в статье:
-> https://dkicekeeper.github.io/Dalada/a/burbot_winter/
+> https://dklapps.github.io/Dalada/a/burbot_winter/
 
 ### Пост 20 — плотва и лещ со льда
 
@@ -317,7 +317,7 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 > Балхаше до 26 см на Капшагае, плотва — от 17 до 19 см.
 >
 > Мормышка, кивок, подлёдная кормушка и прикормка — в статье:
-> https://dkicekeeper.github.io/Dalada/a/roach_bream_ice/
+> https://dklapps.github.io/Dalada/a/roach_bream_ice/
 
 ## Пост в чат (только с разрешения админа)
 
@@ -407,11 +407,11 @@ Connect через `appstore/featuring.py` — руками в App Store Connect
 
 | Место | Где | Что известно | Ссылка для QR |
 |-------|-----|--------------|---------------|
-| Fish Dream | Алматы, ул. Абиша Кекилбайулы, 38a/1 | Магазин снастей, 10:00–21:00, сайт opt.fishdream.kz | `https://dkicekeeper.github.io/Dalada/p/917b2666-2a4f-4e76-a911-5cf7ffa63be6/?ct=qr-fishdream` |
-| Seledkin | Алматы, ул. Жамбыла, 180 | Магазин снастей | `https://dkicekeeper.github.io/Dalada/p/1be00922-6079-43c5-a5f5-ed907bf4398d/?ct=qr-seledkin` |
-| Лавка рыбака | Астана | Магазин снастей, 10:00–22:00 | `https://dkicekeeper.github.io/Dalada/p/5ed289b5-3d62-435a-9304-73e59f34f787/?ct=qr-lavka` |
-| Улов | Астана | Магазин снастей | `https://dkicekeeper.github.io/Dalada/p/d09009cc-4627-4fbd-8d50-9d6dfefefdc1/?ct=qr-ulov` |
-| Рыбацкая усадьба | Алматинская обл. | Платная рыбалка, 8 000 ₸ в сутки (OSM), сайт lake.kz | `https://dkicekeeper.github.io/Dalada/p/6e73abcf-97bc-4805-a815-7425c3591dff/?ct=qr-usadba` |
+| Fish Dream | Алматы, ул. Абиша Кекилбайулы, 38a/1 | Магазин снастей, 10:00–21:00, сайт opt.fishdream.kz | `https://dklapps.github.io/Dalada/p/917b2666-2a4f-4e76-a911-5cf7ffa63be6/?ct=qr-fishdream` |
+| Seledkin | Алматы, ул. Жамбыла, 180 | Магазин снастей | `https://dklapps.github.io/Dalada/p/1be00922-6079-43c5-a5f5-ed907bf4398d/?ct=qr-seledkin` |
+| Лавка рыбака | Астана | Магазин снастей, 10:00–22:00 | `https://dklapps.github.io/Dalada/p/5ed289b5-3d62-435a-9304-73e59f34f787/?ct=qr-lavka` |
+| Улов | Астана | Магазин снастей | `https://dklapps.github.io/Dalada/p/d09009cc-4627-4fbd-8d50-9d6dfefefdc1/?ct=qr-ulov` |
+| Рыбацкая усадьба | Алматинская обл. | Платная рыбалка, 8 000 ₸ в сутки (OSM), сайт lake.kz | `https://dklapps.github.io/Dalada/p/6e73abcf-97bc-4805-a815-7425c3591dff/?ct=qr-usadba` |
 
 Запасной вариант — база «Рыбацкая деревня» у Капшагая. Базы на Алаколе в списке есть (их там больше
 30), но зимой они закрыты — оставим к лету.

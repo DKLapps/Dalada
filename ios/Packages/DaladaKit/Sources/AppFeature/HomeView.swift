@@ -55,7 +55,7 @@ struct HomeView: View {
                         Button {
                             showsFindPeople = true
                         } label: {
-                            Image(systemName: "person.badge.plus")
+                            Image(symbol: "person.badge.plus")
                                 .accessibilityLabel(Text("friends.find"))
                         }
                     }
@@ -399,7 +399,7 @@ struct FeedPostCard: View {
                 Text(verbatim: thread.placeName)
                     .lineLimit(1)
             } icon: {
-                Image(systemName: thread.placeType.systemImage)
+                Image(symbol: thread.placeType.systemImage)
             }
             .font(AppTypography.caption)
             .foregroundStyle(AppColors.Text.secondary)
@@ -446,13 +446,13 @@ struct FeedPostCard: View {
                     Text(verbatim: name)
                         .lineLimit(1)
                 } icon: {
-                    Image(systemName: type.systemImage)
+                    Image(symbol: type.systemImage)
                         .foregroundStyle(AppColors.accent)
                 }
                 .font(AppTypography.bodySmall)
                 .foregroundStyle(AppColors.Text.primary)
                 if verified {
-                    Image(systemName: "checkmark.seal.fill")
+                    Image(symbol: "checkmark.seal.fill")
                         .foregroundStyle(AppColors.Status.positiveText)
                         .accessibilityLabel(Text("report.verified"))
                 }
@@ -479,7 +479,7 @@ struct FeedPostCard: View {
                 Label {
                     Text("home.replies \(thread.postsCount)")
                 } icon: {
-                    Image(systemName: "bubble.left")
+                    Image(symbol: "bubble.left")
                 }
                 .foregroundStyle(AppColors.Text.secondary)
                 Spacer(minLength: 0)
@@ -487,7 +487,7 @@ struct FeedPostCard: View {
                 NavigationLink {
                     ThreadView(threadID: item.id, environment: environment)
                 } label: {
-                    Label("home.reply", systemImage: "arrowshape.turn.up.left")
+                    Label("home.reply", symbol: "arrowshape.turn.up.left")
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }

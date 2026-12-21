@@ -357,10 +357,10 @@ struct PrivacyZonesView: View {
         // Метка кнопки не передаёт отступ разделителя наружу: значок и промежуток после него.
         .rowDividerInset(AppIconSize.lg + AppSpacing.md)
         .contextMenu {
-            Button("common.edit", systemImage: "pencil") {
+            Button("common.edit", symbol: "pencil") {
                 editing = EditorRequest(zone: zone)
             }
-            Button("common.delete", systemImage: "trash", role: .destructive) {
+            Button("common.delete", symbol: "trash", role: .destructive) {
                 pendingDelete = [zone]
             }
         }
@@ -469,7 +469,7 @@ struct PrivacyZoneEditorView: View {
                             ],
                             onRegionChange: { box in draft.wrappedValue.center = box.center }
                         )
-                        Image(systemName: "plus")
+                        Image(symbol: "plus")
                             .font(.system(size: 28, weight: .light)) // design-lint:ignore прицел поверх карты, не растёт с текстом
                             .foregroundStyle(AppColors.Text.primary)
                             .allowsHitTesting(false)

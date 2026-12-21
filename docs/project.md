@@ -6,7 +6,7 @@ platforms: [ios]
 standard: 1
 links:
   store: https://apps.apple.com/kz/app/dalada/id6817603558
-  site: https://dkicekeeper.github.io/Dalada/
+  site: https://dklapps.github.io/Dalada/
   testflight: true
 ---
 # Dalada

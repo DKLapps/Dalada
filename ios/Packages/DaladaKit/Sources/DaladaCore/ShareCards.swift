@@ -109,7 +109,7 @@ public struct CatchShareCard: Decodable, Sendable {
 public enum ShareCardLink {
     public static var site: URL { LegalDocuments.baseURL }
 
-    /// «dkicekeeper.github.io/Dalada» — для подписи на картинке, без схемы и косой черты в конце.
+    /// «dklapps.github.io/Dalada» — для подписи на картинке, без схемы и косой черты в конце.
     public static var siteLabel: String {
         var text = site.absoluteString
         for prefix in ["https://", "http://"] where text.hasPrefix(prefix) {

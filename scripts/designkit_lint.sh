@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION=$(sed -nE 's#.*github.com/dkicekeeper/DesignKit", exact: "([0-9]+\.[0-9]+\.[0-9]+)".*#\1#p' \
+VERSION=$(sed -nE 's#.*github.com/(dkicekeeper|DKLapps)/DesignKit", exact: "([0-9]+\.[0-9]+\.[0-9]+)".*#\2#p' \
   ios/Packages/DaladaKit/Package.swift)
 if [ -z "$VERSION" ]; then
   echo "В ios/Packages/DaladaKit/Package.swift нет DesignKit вида exact: \"X.Y.Z\"" >&2
@@ -21,7 +21,7 @@ if [ -z "$VERSION" ]; then
 fi
 SCRIPT="${TMPDIR:-/tmp}/designkit_lint-$VERSION.py"
 if [ ! -s "$SCRIPT" ]; then
-  curl -fsSL "https://raw.githubusercontent.com/dkicekeeper/DesignKit/$VERSION/scripts/designkit_lint.py" -o "$SCRIPT"
+  curl -fsSL "https://raw.githubusercontent.com/DKLapps/DesignKit/$VERSION/scripts/designkit_lint.py" -o "$SCRIPT"
 fi
 
 CHECK="${1:-all}"

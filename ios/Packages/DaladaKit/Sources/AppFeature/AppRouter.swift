@@ -1,4 +1,5 @@
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import Observation
 import SwiftUI
@@ -48,10 +49,10 @@ struct StartTripButton: View {
             router.startTrip(isRecording: recorder.isActive)
         } label: {
             if isCompact {
-                Image(systemName: recorder.isActive ? "record.circle" : "figure.hiking")
+                Image(symbol: recorder.isActive ? "record.circle" : "figure.hiking")
                     .accessibilityLabel(Text(titleKey))
             } else {
-                Label(titleKey, systemImage: recorder.isActive ? "record.circle" : "figure.hiking")
+                Label(titleKey, symbol: recorder.isActive ? "record.circle" : "figure.hiking")
             }
         }
     }

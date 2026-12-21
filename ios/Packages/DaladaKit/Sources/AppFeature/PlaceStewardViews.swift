@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -28,7 +29,7 @@ struct PlaceStewardRow: View {
         HStack(spacing: AppSpacing.sm) {
             PersonAvatar(name: steward.name, path: steward.avatarPath, size: AppIconSize.xxl)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                Label("steward.title", systemImage: "star.circle.fill")
+                Label("steward.title", symbol: "star.circle.fill")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.accent)
                 Text(verbatim: steward.name ?? String(localized: "profile.noName"))
@@ -56,7 +57,7 @@ struct PlaceRecordsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
-            Label("records.place.title", systemImage: "trophy")
+            Label("records.place.title", symbol: "trophy")
                 .font(AppTypography.bodyEmphasis)
             ForEach(records.prefix(5)) { record in
                 HStack(spacing: AppSpacing.sm) {

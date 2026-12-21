@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -27,7 +28,7 @@ struct CommentsButton: View {
                             Text("comments.button.zero")
                         }
                     } icon: {
-                        Image(systemName: "bubble.left.and.bubble.right")
+                        Image(symbol: "bubble.left.and.bubble.right")
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -43,7 +44,7 @@ struct CommentsButton: View {
                             Text("comments.button.zero")
                         }
                     } icon: {
-                        Image(systemName: "bubble.left")
+                        Image(symbol: "bubble.left")
                     }
                     .foregroundStyle(AppColors.Text.secondary)
                     // Зона нажатия — не меньше 44 pt, как советует Apple.
@@ -105,7 +106,7 @@ struct CommentsView: View {
                     .transition(.skeletonReveal)
                     .contextMenu {
                         if comment.canDelete {
-                            Button("comments.delete", systemImage: "trash", role: .destructive) {
+                            Button("comments.delete", symbol: "trash", role: .destructive) {
                                 Task { await delete(comment) }
                             }
                         }
@@ -119,7 +120,7 @@ struct CommentsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("common.close", systemImage: "xmark") { dismiss() }
+                Button("common.close", symbol: "xmark") { dismiss() }
             }
         }
         .task { await load() }

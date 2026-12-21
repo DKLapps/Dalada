@@ -260,7 +260,7 @@ struct CheckinFormView: View {
     }
 
     private func removeCatchButton(_ catchDraft: CatchDraft) -> some View {
-        Button("catch.delete", systemImage: "trash", role: .destructive) {
+        Button("catch.delete", symbol: "trash", role: .destructive) {
             draft.catches.removeAll { $0.id == catchDraft.id }
         }
     }
@@ -271,7 +271,7 @@ struct CheckinFormView: View {
         Label {
             Text(verbatim: text)
         } icon: {
-            Image(systemName: systemImage)
+            Image(symbol: systemImage)
                 .symbolPulse(.working, isActive: isWorking)
         }
         .font(AppTypography.caption)
@@ -410,7 +410,7 @@ struct CatchSummaryRow: View {
                 .foregroundStyle(AppColors.Text.primary)
             Spacer(minLength: 0)
             if hasPhoto {
-                Image(systemName: "camera.fill")
+                Image(symbol: "camera.fill")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.tertiary)
                     .accessibilityLabel(Text("catch.form.photo"))

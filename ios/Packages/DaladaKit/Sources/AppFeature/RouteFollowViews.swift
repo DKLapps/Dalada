@@ -1,6 +1,7 @@
 import CoreLocation
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import MapEngine
 import SwiftUI
@@ -135,7 +136,7 @@ struct FollowRouteView: View {
                 } label: {
                     Label(
                         LocalizedStringKey(session.isReversed ? "route.follow.forward" : "route.follow.reverse"),
-                        systemImage: "arrow.uturn.backward"
+                        symbol: "arrow.uturn.backward"
                     )
                     .frame(maxWidth: .infinity)
                 }
@@ -143,7 +144,7 @@ struct FollowRouteView: View {
                 Button {
                     dismiss()
                 } label: {
-                    Label("route.follow.stop", systemImage: "xmark")
+                    Label("route.follow.stop", symbol: "xmark")
                         .frame(maxWidth: .infinity)
                 }
                 .dsButton()
@@ -164,12 +165,12 @@ struct FollowRouteView: View {
     @ViewBuilder
     private var status: some View {
         if session.isLocationDenied {
-            Label("route.follow.denied", systemImage: "location.slash")
+            Label("route.follow.denied", symbol: "location.slash")
                 .font(AppTypography.bodyEmphasis)
                 .foregroundStyle(AppColors.Status.negativeText)
         } else if let progress = session.progress {
             if progress.isFinished {
-                Label("route.follow.finished", systemImage: "flag.checkered")
+                Label("route.follow.finished", symbol: "flag.checkered")
                     .font(AppTypography.h3)
                     .foregroundStyle(AppColors.Status.positiveText)
             } else if progress.isApproaching {
@@ -186,7 +187,7 @@ struct FollowRouteView: View {
                         Label {
                             Text("route.follow.offRoute \(TripFormat.distance(progress.distanceToRoute))")
                         } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill")
+                            Image(symbol: "exclamationmark.triangle.fill")
                         }
                         .font(AppTypography.bodyEmphasis)
                         .foregroundStyle(AppColors.Status.negativeText)

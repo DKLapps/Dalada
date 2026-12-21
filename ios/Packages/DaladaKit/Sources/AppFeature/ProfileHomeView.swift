@@ -2,6 +2,7 @@ import Backend
 import DaladaCore
 import DaladaUI
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import Persistence
 import SwiftUI
@@ -47,7 +48,7 @@ struct ProfileHomeView: View {
                         Button {
                             showsAbout = true
                         } label: {
-                            Image(systemName: "info.circle")
+                            Image(symbol: "info.circle")
                                 .accessibilityLabel(Text("about.title"))
                         }
                     }
@@ -57,7 +58,7 @@ struct ProfileHomeView: View {
                         Button {
                             showsSettings = true
                         } label: {
-                            Image(systemName: "gearshape")
+                            Image(symbol: "gearshape")
                                 .accessibilityLabel(Text("profile.settings.title"))
                         }
                     }
@@ -241,7 +242,7 @@ struct MyFriendsSection: View {
                 NavigationLink {
                     FindPeopleView(environment: environment)
                 } label: {
-                    Label("friends.find", systemImage: "magnifyingglass")
+                    Label("friends.find", symbol: "magnifyingglass")
                         .frame(maxWidth: .infinity)
                 }
                 .dsButton(.secondary)
@@ -626,7 +627,7 @@ struct BackendStatusCard: View {
 
     var body: some View {
         HStack(spacing: AppSpacing.md) {
-            Image(systemName: symbol)
+            Image(symbol: symbol)
                 .foregroundStyle(color)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("backend.status.title")

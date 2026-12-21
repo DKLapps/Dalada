@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import SwiftUI
 import UIKit
 
@@ -16,7 +17,7 @@ struct RouteButton: View {
         Button {
             choosing = true
         } label: {
-            Label("place.card.route", systemImage: "arrow.triangle.turn.up.right.diamond")
+            Label("place.card.route", symbol: "arrow.triangle.turn.up.right.diamond")
                 .frame(maxWidth: .infinity)
         }
         .dsButton(.secondary)

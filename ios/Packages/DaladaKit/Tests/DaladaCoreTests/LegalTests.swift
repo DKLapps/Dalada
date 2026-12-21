@@ -6,7 +6,7 @@ import Testing
 struct LegalTests {
     @Test func pageLinksOpenTheRightLanguage() {
         #expect(LegalDocuments.privacyPolicy(language: "kk").absoluteString
-                == "https://dkicekeeper.github.io/Dalada/privacy-policy.html#kk")
+                == "https://dklapps.github.io/Dalada/privacy-policy.html#kk")
         #expect(LegalDocuments.terms(language: "en").absoluteString.hasSuffix("terms-of-use.html#en"))
         #expect(LegalDocuments.support(language: "de").absoluteString.hasSuffix("support.html#ru"), "незнакомый язык — русский")
         #expect(LegalDocuments.supportMailURL.absoluteString == "mailto:dakacom@gmail.com?subject=Dalada")

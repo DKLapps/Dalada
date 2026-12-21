@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -23,7 +24,7 @@ struct PlacePhotosHeader: View {
             NavigationLink {
                 PlacePhotosGrid(placeID: placeID, placeName: placeName, environment: environment)
             } label: {
-                Label("place.photos.all", systemImage: "photo.on.rectangle")
+                Label("place.photos.all", symbol: "photo.on.rectangle")
                     .font(AppTypography.bodySmall)
             }
         }
@@ -197,7 +198,7 @@ struct PlacePhotoViewer: View {
                 Text(verbatim: "·")
                 Label(
                     LocalizedStringKey(photo.isCatch ? "place.photos.source.catch" : "place.photos.source.report"),
-                    systemImage: photo.isCatch ? "fish" : "mappin.circle"
+                    symbol: photo.isCatch ? "fish" : "mappin.circle"
                 )
             }
             .font(AppTypography.caption)

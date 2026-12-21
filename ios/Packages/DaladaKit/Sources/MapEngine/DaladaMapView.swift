@@ -1,5 +1,6 @@
 import CoreLocation
 import DaladaCore
+import DesignSupport
 import DesignTokens
 import MapLibre
 import SwiftUI
@@ -462,7 +463,7 @@ public struct DaladaMapView: UIViewRepresentable {
             // «Мои фото» — над местами: кружок с фотоаппаратом.
             let photoSource = MLNShapeSource(identifier: Layer.photoSource, shape: nil, options: nil)
             style.addSource(photoSource)
-            if let icon = UIImage(systemName: "camera.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold))?
+            if let icon = UIImage.symbol("camera.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold))?
                 .withTintColor(.white, renderingMode: .alwaysOriginal) {
                 style.setImage(icon, forName: Layer.photoIcon)
             }

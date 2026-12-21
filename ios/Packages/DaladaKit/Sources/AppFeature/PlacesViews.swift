@@ -99,7 +99,7 @@ struct PlacesHomeView: View {
     @ViewBuilder
     private var discoverContent: some View {
         if store.isShowingSavedCopy {
-            Label("offline.savedCopy", systemImage: "icloud.slash")
+            Label("offline.savedCopy", symbol: "icloud.slash")
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Text.secondary)
                 .screenPadding()
@@ -118,7 +118,7 @@ struct PlacesHomeView: View {
             Button {
                 Task { await store.locate(viewer: viewerID) }
             } label: {
-                Label("places.nearby.locate", systemImage: "location")
+                Label("places.nearby.locate", symbol: "location")
                     .frame(maxWidth: .infinity)
             }
             .dsButton(.secondary)
@@ -246,7 +246,7 @@ private struct PlaceCarousel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             HStack {
-                Label(title, systemImage: systemImage)
+                Label(title, symbol: systemImage)
                     .font(AppTypography.bodyEmphasis)
                     .foregroundStyle(AppColors.Text.primary)
                 Spacer(minLength: AppSpacing.sm)
@@ -479,7 +479,7 @@ private struct PlaceSortMenu: View {
                 Text("places.sort.title")
             }
         } label: {
-            Label(LocalizedStringKey(current.titleKey), systemImage: "arrow.up.arrow.down")
+            Label(LocalizedStringKey(current.titleKey), symbol: "arrow.up.arrow.down")
                 .font(AppTypography.bodySmall)
         }
     }
@@ -515,8 +515,8 @@ struct PlaceListScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Picker(selection: $showsMap) {
-                    Label("places.view.list", systemImage: "list.bullet").tag(false)
-                    Label("places.view.map", systemImage: "map").tag(true)
+                    Label("places.view.list", symbol: "list.bullet").tag(false)
+                    Label("places.view.map", symbol: "map").tag(true)
                 } label: {
                     Text("places.view.list")
                 }
@@ -562,7 +562,7 @@ struct PlaceListScreen: View {
                     .screenPadding()
                 }
                 if isShowingSavedCopy {
-                    Label("offline.savedCopy", systemImage: "icloud.slash")
+                    Label("offline.savedCopy", symbol: "icloud.slash")
                         .font(AppTypography.caption)
                         .foregroundStyle(AppColors.Text.secondary)
                         .screenPadding()
@@ -775,7 +775,7 @@ struct SavePlaceButton: View {
         Button {
             Task { await toggle() }
         } label: {
-            Image(systemName: isSaved == true ? "bookmark.fill" : "bookmark")
+            Image(symbol: isSaved == true ? "bookmark.fill" : "bookmark")
         }
         .disabled(isSaved == nil || isWorking)
         .accessibilityLabel(Text(isSaved == true ? "place.card.saved" : "place.card.save"))

@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -96,8 +97,8 @@ struct GearListView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .contextMenu {
-                                    Button("common.edit", systemImage: "pencil") { editing = item }
-                                    Button("common.delete", systemImage: "trash", role: .destructive) {
+                                    Button("common.edit", symbol: "pencil") { editing = item }
+                                    Button("common.delete", symbol: "trash", role: .destructive) {
                                         pendingDelete = [item]
                                     }
                                 }
@@ -144,15 +145,15 @@ struct GearListView: View {
                         Button {
                             editing = GearItem(name: "")
                         } label: {
-                            Label("gear.new", systemImage: "plus")
+                            Label("gear.new", symbol: "plus")
                         }
                         Button {
                             addsPopular = true
                         } label: {
-                            Label("gear.addPopular", systemImage: "list.bullet.rectangle")
+                            Label("gear.addPopular", symbol: "list.bullet.rectangle")
                         }
                     } label: {
-                        Image(systemName: "plus")
+                        Image(symbol: "plus")
                             .accessibilityLabel(Text("gear.new"))
                     }
                 }
@@ -190,11 +191,11 @@ struct GearSummaryView: View {
             if repairCount > 0 || buyCount > 0 {
                 HStack(spacing: AppSpacing.md) {
                     if repairCount > 0 {
-                        Label("gear.summary.repair \(repairCount)", systemImage: GearStatus.repair.systemImage)
+                        Label("gear.summary.repair \(repairCount)", symbol: GearStatus.repair.systemImage)
                             .foregroundStyle(AppColors.Status.warningText)
                     }
                     if buyCount > 0 {
-                        Label("gear.summary.buy \(buyCount)", systemImage: GearStatus.buy.systemImage)
+                        Label("gear.summary.buy \(buyCount)", symbol: GearStatus.buy.systemImage)
                             .foregroundStyle(AppColors.accent)
                     }
                 }
@@ -237,7 +238,7 @@ struct GearRow: View {
     var body: some View {
         ItemRow(item.name, meta: details.isEmpty ? [] : [MetaLine(details)], titleFont: AppTypography.body) {
             if item.status != .ok {
-                Label(LocalizedStringKey(item.status.titleKey), systemImage: item.status.systemImage)
+                Label(LocalizedStringKey(item.status.titleKey), symbol: item.status.systemImage)
                     .labelStyle(.iconOnly)
                     .foregroundStyle(item.status == .repair ? AppColors.Status.warningText : AppColors.accent)
             }

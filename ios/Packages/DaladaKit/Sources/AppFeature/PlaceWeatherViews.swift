@@ -2,6 +2,7 @@ import Backend
 import Charts
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import Persistence
 import SwiftUI
@@ -146,7 +147,7 @@ struct PlaceWeatherRow: View {
         let current = forecast.current
         let trend = forecast.pressureTrend(at: .now)
         return HStack(spacing: AppSpacing.sm) {
-            Image(systemName: WeatherKind(code: current.code)?.systemImage ?? "thermometer.medium")
+            Image(symbol: WeatherKind(code: current.code)?.systemImage ?? "thermometer.medium")
                 .foregroundStyle(AppColors.accent)
             if let temperature = current.temperature {
                 Text(verbatim: WeatherText.temperature(temperature))
@@ -158,7 +159,7 @@ struct PlaceWeatherRow: View {
                 .foregroundStyle(AppColors.Text.secondary)
                 .lineLimit(1)
             if let trend {
-                Image(systemName: trend.systemImage)
+                Image(symbol: trend.systemImage)
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
                     .accessibilityLabel(Text(LocalizedStringKey(trend.titleKey)))
@@ -236,7 +237,7 @@ struct PlaceWeatherSheet: View {
         let kind = WeatherKind(code: current.code)
         return FormSection(header: String(localized: "weather.now")) {
             HStack(spacing: AppSpacing.md) { // section-rows-lint:ignore сводка «сейчас»: крупный символ, строки под ней без значков
-                Image(systemName: kind?.systemImage ?? "thermometer.medium")
+                Image(symbol: kind?.systemImage ?? "thermometer.medium")
                     .font(.largeTitle) // design-lint:ignore символ размером с largeTitle, растёт с Dynamic Type
                     .foregroundStyle(AppColors.accent)
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
@@ -277,7 +278,7 @@ struct PlaceWeatherSheet: View {
                             Label {
                                 Text("weather.trend.day \(WeatherText.pressureDelta(delta)) \(String(localized: String.LocalizationValue(trend.titleKey)))")
                             } icon: {
-                                Image(systemName: trend.systemImage)
+                                Image(symbol: trend.systemImage)
                             }
                             .font(AppTypography.caption)
                             .foregroundStyle(AppColors.Text.secondary)
@@ -326,7 +327,7 @@ struct PlaceWeatherSheet: View {
                         Text(verbatim: dayTitle(day.date))
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if let kind = WeatherKind(code: day.code) {
-                            Image(systemName: kind.systemImage)
+                            Image(symbol: kind.systemImage)
                                 .foregroundStyle(AppColors.accent)
                                 .accessibilityLabel(Text(LocalizedStringKey(kind.titleKey)))
                         }
