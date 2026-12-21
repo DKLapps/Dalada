@@ -133,6 +133,21 @@ GitHub или на github.com в Safari. Сборку после каждой в
 Номер сборки ставится сам (101, 102, …), версия — из `ios/project.yml` (`MARKETING_VERSION`).
 Сборки TestFlight работают 90 дней.
 
+## Xcode
+
+- Все workflow на macOS (TestFlight, iOS, DesignKit update, Screenshots) идут на раннере GitHub
+  `xcode-27` (образ Xcode 27 на macOS 27, у GitHub в статусе preview) с Xcode 27.0, как Tenra и
+  Platina. Сборка содержит iOS 27 SDK: с апреля 2027 App Store не принимает сборки на SDK старше
+  (ITMS-90725, правило гайдлайнов REL-7). Минимальная iOS приложения остаётся 26
+  (`ios/project.yml`); код только для iOS 27 — за `#if compiler(>=6.4)` и `#available(iOS 27, *)`.
+- Итог запуска TestFlight называет Xcode и iOS SDK и предупреждает, если SDK старше 27.
+- **Версия Xcode закреплена** (`xcode-version: "27.0"`), а не `latest-stable`: в образе рядом лежат
+  RC и беты. Новую версию ставить сразу во все четыре workflow.
+- **Время:** образ `xcode-27` примерно вдвое медленнее `macos-26`, поэтому таймаут iOS и DesignKit
+  update — 90 минут, Screenshots — 180, TestFlight (архив без тестов) — 60. Раннер `xcode-27-xlarge`
+  быстрее, но его минуты платные даже для публичного репозитория.
+- В образе может не быть iPhone Pro Max на новой iOS: Screenshots тогда создаёт его сам.
+
 ## Если что-то пошло не так
 
 - **«Не заданы секреты»** — проверьте имена в шаге 3 (регистр важен).

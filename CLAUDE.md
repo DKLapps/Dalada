@@ -47,7 +47,7 @@ supabase db lint --level warning --fail-on warning -s public,private,rls
 supabase test db                                    # pgTAP
 ```
 
-iOS собирается только на Mac (Xcode 26, iOS 26): `cd ios && xcodegen generate`. Хуки в `.githooks/`
+iOS собирается только на Mac (Xcode 27 — iOS 27 SDK, минимальная iOS 26; в CI образ `xcode-27`, `docs/testflight.md`, «Xcode»): `cd ios && xcodegen generate`. Хуки в `.githooks/`
 (включаются `git config core.hooksPath .githooks`) пересоздают проект после `git pull`, если изменился
 `ios/project.yml` или состав файлов `ios/Dalada/` и `ios/DaladaWidgets/`. Новые файлы кладём в пакет `DaladaKit`, где
 генерация не нужна. На Linux можно

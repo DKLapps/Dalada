@@ -20,8 +20,9 @@ concurrency:
 jobs:
   screenshots:
     name: Take and frame screenshots
-    runs-on: macos-26
-    timeout-minutes: 90
+    # Xcode 27, как CI и TestFlight (почему закреплён — ios.yml).
+    runs-on: xcode-27
+    timeout-minutes: 180 # образ Xcode 27 примерно вдвое медленнее macos-26
     steps:
       - uses: actions/checkout@v5
 
@@ -43,7 +44,12 @@ jobs:
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: "27.0"
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
 
       - name: Generate Xcode project
         working-directory: ios
@@ -59,6 +65,25 @@ jobs:
       # на геопозицию и точка у Капшагая — карта открывается на водоёмах.
       - name: Simulator
         run: |
+          # В образе Xcode 27 может не быть Pro Max на новой iOS: тогда создаём его на самой свежей
+          # среде iOS, которая его принимает (свежая может отказать: «Incompatible device»).
+          if ! xcrun simctl list devices available | grep -q "Pro Max ("; then
+            TYPE=$(xcrun simctl list devicetypes -j | python3 -c '
+          import json, sys
+          types = [t for t in json.load(sys.stdin)["devicetypes"] if t["name"].startswith("iPhone") and "Pro Max" in t["name"]]
+          print(types[-1]["identifier"] if types else "")
+          ')
+            [ -n "$TYPE" ] || { echo "::error::В Xcode нет типа iPhone Pro Max"; exit 1; }
+            RUNTIMES=$(xcrun simctl list runtimes available -j | python3 -c '
+          import json, sys
+          ios = [r for r in json.load(sys.stdin)["runtimes"] if ".iOS-" in r["identifier"]]
+          for r in sorted(ios, key=lambda r: [int(x) for x in r["version"].split(".")], reverse=True):
+              print(r["identifier"])
+          ')
+            for RUNTIME in $RUNTIMES; do
+              xcrun simctl create "iPhone Pro Max" "$TYPE" "$RUNTIME" && break
+            done
+          fi
           UDID=$(xcrun simctl list devices available --json | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
