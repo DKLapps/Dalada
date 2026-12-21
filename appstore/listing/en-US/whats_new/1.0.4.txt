@@ -1,0 +1,8 @@
+• New icons: one Phosphor set on every screen, on the map and in the trip’s Live Activity.
+• A calmer look: cards and sections have a grey fill instead of glass, and green buttons are a shade darker, so their text reads better.
+• Pull down to refresh a list, with a new animation.
+• Add several items of gear to a trip at once, searching by name, category and brand.
+• Trip participants fit on one line; tap to open the full list.
+• The weather’s pressure has a tip: how it changed over the last day.
+• “5 min ago” in discussions and reports updates by itself. VoiceOver says “Saved” after you save a report, a review or a place.
+• Small improvements and fixes.
