@@ -195,7 +195,7 @@ Live Activity поездки — из набора Phosphor (где пары н�
 4. Actions → **App Store release** с номером сборки: тексты страницы и «Что нового», рейтинг, данные
    для проверки, сборка — к версии, **поэтапный выпуск** (7 дней). В конце workflow печатает, что
    осталось (например, нет файла «Что нового»).
-5. **Отправка на проверку** — владелец: App Store Connect → версия → Add for Review → Submit. Если есть
+5. **Отправка на проверку** — владелец: App Store Connect → версия → Add for Review → Submit, или по его слову с номером сборки — Actions → **App Store release** с этой сборкой и галочкой `submit`. Если есть
    событие App Store к этой версии, можно одним шагом: Actions → **App Store featuring** с `event`,
    `submit` и `with_version` (по просьбе владельца это делает и Claude). Выпуск после одобрения —
    кнопка Release или Actions → **App Store release** с галочкой `release`. Выпуск —

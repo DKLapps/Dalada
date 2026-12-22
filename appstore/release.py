@@ -321,12 +321,53 @@ def release_approved(app_id: str, version_string: str) -> None:
     print(f"Версия {version_string} выпущена: обновление дойдёт до всех за 7 дней (поэтапный выпуск)")
 
 
+def submit_version(app_id: str, version: dict, version_string: str, number: str) -> None:
+    """Отправить версию со сборкой `number` на проверку Apple (только по слову владельца с номером сборки).
+
+    Отправляет, только если всё заполнено (`todo` пуст) и к версии привязана именно эта сборка. Открытую
+    неотправленную заявку берёт, только если в ней нет ничего, кроме этой версии; иначе — решение владельца."""
+    if todo:
+        sys.exit("::error::Не отправляю: до отправки осталось — " + "; ".join(todo))
+    attached = call("GET", f"/appStoreVersions/{version['id']}/build").get("data")
+    if not attached or attached["attributes"]["version"] != number:
+        got = attached["attributes"]["version"] if attached else "нет"
+        sys.exit(f"::error::Не отправляю: к версии {version_string} привязана сборка {got}, а не {number}")
+    open_ones = call("GET", f"/apps/{app_id}/reviewSubmissions?filter[platform]=IOS&filter[state]=READY_FOR_REVIEW")["data"]
+    submission = open_ones[0] if open_ones else None
+    has_version = False
+    if submission:
+        items = call("GET", f"/reviewSubmissions/{submission['id']}/items?include=appStoreVersion")["data"]
+        for item in items:
+            item_version = ((item.get("relationships", {}).get("appStoreVersion", {}).get("data")) or {}).get("id")
+            if item_version == version["id"]:
+                has_version = True
+            else:
+                sys.exit("::error::Не отправляю: в открытой заявке в App Store Connect есть что-то кроме версии — "
+                         "решение владельца (Distribution → App Review)")
+    else:
+        submission = call("POST", "/reviewSubmissions", {"data": {
+            "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
+    if not has_version:
+        call("POST", "/reviewSubmissionItems", {"data": {
+            "type": "reviewSubmissionItems",
+            "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": submission["id"]}},
+                              "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version["id"]}}}}})
+    call("PATCH", f"/reviewSubmissions/{submission['id']}", {"data": {
+        "type": "reviewSubmissions", "id": submission["id"], "attributes": {"submitted": True}}})
+    print(f"Отправлено на проверку Apple: версия {version_string}, сборка {number}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--build", help="номер сборки, которую привязать к версии")
     parser.add_argument("--release", action="store_true",
                         help="выпустить одобренную версию (решение владельца; то же, что Release в App Store Connect)")
+    parser.add_argument("--submit", action="store_true",
+                        help="отправить версию со сборкой --build на проверку Apple (решение владельца)")
     args = parser.parse_args()
+    if args.submit and not args.build:
+        sys.exit("::error::--submit — только с --build: номер сборки, которую владелец разрешил отправить")
 
     apps = call("GET", f"/apps?filter[bundleId]={BUNDLE_ID}")["data"]
     if not apps:
@@ -376,6 +417,8 @@ def main() -> None:
     if summary:
         with open(summary, "a", encoding="utf-8") as f:
             f.write("### App Store: версия " + version_string + "\n\n" + "\n".join(lines) + "\n")
+    if args.submit:
+        submit_version(app_id, version, version_string, args.build)
 
 
 if __name__ == "__main__":
