@@ -17,15 +17,7 @@ struct DaladaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-            if ProcessInfo.processInfo.environment["DALADA_BULK_PROOF"] != nil {
-                BulkProof()
-            } else {
-                RootView(environment: environment, background: background)
-            }
-            #else
             RootView(environment: environment, background: background)
-            #endif
         }
         // Система будит приложение, пока в очереди что-то ждёт отправки.
         .backgroundTask(.appRefresh(BackgroundSync.refreshTaskID)) { [background = self.background] in
