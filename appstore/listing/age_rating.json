@@ -22,5 +22,7 @@
   "messagingAndChat": true,
   "userGeneratedContent": true,
   "socialMedia": true,
-  "socialMediaAgeRestricted": false
+  "socialMediaAgeRestricted": false,
+  "datingAndRelationships": false,
+  "sharedLocation": true
 }
