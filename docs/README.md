@@ -11,17 +11,18 @@
 | [product-brief.md](product-brief.md) | Бриф продукта: видение, принятые решения, дизайн-система |
 | [market-analysis.md](market-analysis.md) | Рынок, конкуренты, сегменты, риски, монетизация |
 | [product-plan.md](product-plan.md) | План продукта: принципы, навигация, модель данных, релизы |
-| [domains/profile.md](domains/profile.md) | Профиль |
-| [domains/map.md](domains/map.md) | Карта |
-| [domains/places.md](domains/places.md) | Места |
-| [domains/lifehacks.md](domains/lifehacks.md) | Лайфхаки |
-| [domains/cross-cutting.md](domains/cross-cutting.md) | Сквозные темы |
-| [architecture.md](architecture.md) | Архитектура и стек, обзор |
+| [domains/profile.md](domains/profile.md) | «Главная», «Профиль», друзья и настройки |
+| [domains/map.md](domains/map.md) | «Карта»: новое место, запись поездки, следование, трансляция |
+| [domains/places.md](domains/places.md) | «Места»: подборки, карточка места, отчёт и улов, отзывы, обсуждения |
+| [domains/lifehacks.md](domains/lifehacks.md) | «Лайфхаки»: сборы, экипировка, правила, рыбы, статьи |
+| [domains/cross-cutting.md](domains/cross-cutting.md) | Знакомство, гость, видимость, уведомления, вклад, модерация, шаринг |
+| [domains/design.md](domains/design.md) | Дизайн: чем из DesignKit рисуем, формы, списки, движение, линт |
+| [architecture.md](architecture.md) | Архитектура: обзор, схема, что где в репозитории |
 | [architecture-ios-app.md](architecture-ios-app.md) | Приложение iOS |
 | [architecture-backend.md](architecture-backend.md) | Бэкенд на Supabase, приватность в базе |
 | [architecture-maps-geo.md](architecture-maps-geo.md) | Карты и геоданные |
 | [architecture-infra.md](architecture-infra.md) | Инфраструктура, бэкапы, переезд в РК |
-| [testflight.md](testflight.md) | Сборка в TestFlight |
+| [testflight.md](testflight.md) | Сборка в TestFlight: запуск, тестировщики, демо-аккаунт, Xcode, ключ и секреты |
 | [promotion.md](promotion.md) | Продвижение на год |
 | [promotion-texts.md](promotion-texts.md) | Тексты для продвижения и событий App Store |
 | [content.md](content.md) | Наполнение мест: аудит, процесс, очередь, метрики |
