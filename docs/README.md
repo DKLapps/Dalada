@@ -21,7 +21,7 @@
 | [architecture-backend.md](architecture-backend.md) | Бэкенд на Supabase, приватность в базе |
 | [architecture-maps-geo.md](architecture-maps-geo.md) | Карты и геоданные |
 | [architecture-infra.md](architecture-infra.md) | Инфраструктура, бэкапы, переезд в РК |
-| [testflight.md](testflight.md) | Сборка в TestFlight |
+| [testflight.md](testflight.md) | Сборка в TestFlight: запуск, тестировщики, демо-аккаунт, Xcode, ключ и секреты |
 | [promotion.md](promotion.md) | Продвижение на год |
 | [promotion-texts.md](promotion-texts.md) | Тексты для продвижения и событий App Store |
 | [content.md](content.md) | Наполнение мест: аудит, процесс, очередь, метрики |
