@@ -17,6 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Новая миграция — позже всех, что уже есть: в ветке сравниваем с main, а пуш в main — с тем,
+      # что было в main до него (ветки могли влиться не в том порядке). checkout берёт один коммит,
+      # второй догружаем.
+      - name: New migrations sort last
+        env:
+          BASE: ${{ github.ref == 'refs/heads/main' && github.event.before || github.base_ref || 'main' }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE"
+          python3 supabase/scripts/check_migration_order.py FETCH_HEAD
+
       # places.csv и миграция с местами редакции совпадают (supabase/data/places/README.md).
       - name: Check editorial places
         run: python3 supabase/data/places/places.py check
