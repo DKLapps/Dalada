@@ -1,7 +1,7 @@
 # Dalada — заметки для Claude
 
 iOS-приложение для рыбалки и отдыха на природе в Казахстане; в App Store Казахстана с 2026-11-01
-(какая версия сейчас — `docs/release.md`, «Выпуск обновлений»). Документы — в `docs/`: паспорт `docs/project.md`, оглавление `docs/README.md`, текущее состояние,
+(какая версия сейчас и что на проверке — `docs/release.md`, «Где мы сейчас»). Документы — в `docs/`: паспорт `docs/project.md`, оглавление `docs/README.md`, текущее состояние,
 план после выхода и выпуск обновлений — `docs/release.md`, открытые задачи — `docs/backlog/`, решения
 владельца — `docs/decisions/`; вехи беты и их спецификации — в архиве (`docs/archive/plans/`).
 
@@ -36,6 +36,10 @@ iOS-приложение для рыбалки и отдыха на природ
 - Любая новая таблица или RPC с чужими данными → тесты в `supabase/tests/database/` (матрица
   «зритель × объект × видимость»).
 - Миграции только добавляются; уже применённые не редактировать.
+- Имя новой миграции — позже последней в `supabase/migrations/`, а не с сегодняшней датой: имена
+  ушли вперёд календаря, и «сегодняшняя» встала бы раньше уже применённых. Порядок проверяет CI
+  (`supabase/scripts/check_migration_order.py`). Как менять схему и что ждёт «да» владельца — навык
+  `supabase-migration`.
 
 ## Проверки
 
@@ -45,6 +49,7 @@ supabase db start
 supabase db reset                                   # миграции с нуля
 supabase db lint --level warning --fail-on warning -s public,private,rls
 supabase test db                                    # pgTAP
+git fetch origin main && python3 supabase/scripts/check_migration_order.py   # новая миграция — последняя (Docker не нужен)
 ```
 
 iOS собирается только на Mac (Xcode 27 — iOS 27 SDK, минимальная iOS 26; в CI образ `xcode-27`, `docs/testflight.md`, «Xcode»): `cd ios && xcodegen generate`. Хуки в `.githooks/`

@@ -13,7 +13,7 @@
 | Документ | О чём |
 |----------|-------|
 | [01-ios-app.md](architecture-ios-app.md) | iOS-приложение: модули, экраны, локальная БД и офлайн, запись трека, карта, вход, локализация, тесты |
-| [02-backend.md](architecture-backend.md) | Бэкенд на Supabase: схема и RLS, приватность в базе, RPC-функции, Edge Functions, фоновые задачи, медиа, админка |
+| [02-backend.md](architecture-backend.md) | Бэкенд на Supabase: схема и RLS, приватность в базе, RPC-функции, пуши, фоновые задачи, медиа, удаление аккаунта |
 | [03-maps-geo.md](architecture-maps-geo.md) | Карты и геоданные: MapLibre, свои тайлы на Cloudflare R2, офлайн-пакеты, спутник, правила на карте, навигация |
 | [04-infra.md](architecture-infra.md) | Инфраструктура: Supabase Cloud → РК, лимиты бесплатных планов, CI/CD, бэкапы, переезд в Казахстан |
 
