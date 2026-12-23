@@ -28,7 +28,7 @@
 |------|-----------|--------|
 | 1. Анализ рынка и конкурентов | [`docs/market-analysis.md`](docs/market-analysis.md) | ✅ готово |
 | 2. План по каждому разделу | [`docs/product-plan.md`](docs/product-plan.md) | ✅ готово, решения приняты |
-| 3. Архитектура и стек | [`docs/architecture.md`](docs/architecture.md) | ✅ готово, решения приняты (Supabase, TypeScript, MapLibre) |
+| 3. Архитектура и стек | [план](docs/archive/plans/2026-09-29-architecture.md) | ✅ готово, решения приняты (Supabase, TypeScript, MapLibre) |
 | 4–5. Спецификации и реализация по вехам | [`docs/archive/plans/beta-milestones.md`](docs/archive/plans/beta-milestones.md) | ✅ бета завершена: вехи M0–M34 вошли в 1.0 |
 | 6. Релиз 1.0 в App Store | [`docs/release.md`](docs/release.md) | ✅ 2026-11-01 версия 1.0.0 в App Store Казахстана; дальше — R4 «После выхода» |
 
@@ -36,9 +36,9 @@
 
 - [`docs/product-brief.md`](docs/product-brief.md) — бриф продукта, принятые решения, дизайн-система
 - [`docs/market-analysis.md`](docs/market-analysis.md) — рынок, конкуренты, сегменты, риски, монетизация
-- [`docs/product-plan.md`](docs/product-plan.md) — план продукта: принципы, навигация, модель данных, релизы,
-  планы по вкладкам и сквозным темам
-- [`docs/architecture.md`](docs/architecture.md) — архитектура и стек: iOS, бэкенд на Supabase, карты, инфраструктура и переезд в РК
+- [`docs/product-plan.md`](docs/product-plan.md) — план продукта: принципы, навигация, модель данных, релизы
+- `docs/domains/` — вкладки и сквозные темы, как есть: [главная, профиль, друзья](docs/domains/profile.md), [карта и поездки](docs/domains/map.md), [места и отчёты](docs/domains/places.md), [лайфхаки](docs/domains/lifehacks.md), [сквозное](docs/domains/cross-cutting.md)
+- [`docs/architecture.md`](docs/architecture.md) — архитектура и стек, как есть: iOS, бэкенд на Supabase, карты, инфраструктура
 - [`docs/archive/plans/beta-milestones.md`](docs/archive/plans/beta-milestones.md) — бета: вехи M0–M34 и их спецификации, настройка окружения, TestFlight
 - [`docs/release.md`](docs/release.md) — релиз 1.0 и **текущее состояние**: что после выхода, выпуск обновлений, решения, страница App Store и скриншоты
 - [`docs/promotion.md`](docs/promotion.md) — продвижение на год: воронка, каналы, календарь по сезонам, бюджет, метрики без слежки, первые 30 дней; готовые тексты — [`promotion-texts.md`](docs/promotion-texts.md)

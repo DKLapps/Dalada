@@ -128,7 +128,7 @@ External              DesignKit · MapLibre · GRDB · supabase-swift · Nuke
 
 - `DaladaMapView` — SwiftUI-обёртка над `MLNMapView`.
 - Источники данных на карте:
-  - базовая карта — стиль «Outdoor» или «Спутник» (см. [03-maps-geo.md](../../architecture-maps-geo.md));
+  - базовая карта — стиль «Outdoor» или «Спутник» (см. [03-maps-geo.md](2026-09-29-architecture-maps-geo.md));
   - места (публичные, свои, друзей) — GeoJSON из локальной БД, с кластеризацией MapLibre;
   - запреты, нацпарки, погранзона — GeoJSON из пакета правил;
   - треки — GeoJSON из локальной БД.
@@ -148,7 +148,7 @@ External              DesignKit · MapLibre · GRDB · supabase-swift · Nuke
   маршрута (дальше ~50 м дольше ~20 с) → вибрация и локальное уведомление; «обратный путь» —
   тот же трек в обратную сторону. Работает офлайн.
 - **Внешние навигаторы** до точки подъезда: Apple Maps, 2ГИС, Яндекс Навигатор, Google Maps
-  (URL-схемы — в [03-maps-geo.md](../../architecture-maps-geo.md#внешние-навигаторы)); показываем только установленные.
+  (URL-схемы — в [03-maps-geo.md](2026-09-29-architecture-maps-geo.md#внешние-навигаторы)); показываем только установленные.
 
 ## Вход и аккаунт
 
