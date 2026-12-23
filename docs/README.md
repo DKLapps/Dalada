@@ -7,7 +7,7 @@
 | Файл | О чём |
 |---|---|
 | [project.md](project.md) | Паспорт: что это, для кого, чем проект занят сейчас |
-| [release.md](release.md) | Текущее состояние, этапы R1–R4, выпуск обновлений, страница App Store, скриншоты, анкеты |
+| [release.md](release.md) | Какая версия в App Store и что на проверке, этапы R1–R4, выпуск обновлений, страница App Store, скриншоты, анкеты |
 | [product-brief.md](product-brief.md) | Бриф продукта: видение, принятые решения, дизайн-система |
 | [market-analysis.md](market-analysis.md) | Рынок, конкуренты, сегменты, риски, монетизация |
 | [product-plan.md](product-plan.md) | План продукта: принципы, навигация, модель данных, релизы |
@@ -30,6 +30,7 @@
 | [backlog/](backlog/) | Открытые задачи |
 | [plans/](plans/) | Дизайн-документы и планы в работе |
 | [decisions/](decisions/) | Действующие решения владельца |
+| [archive/release-history.md](archive/release-history.md) | Что было в каждой версии и как её выпускали |
 | [archive/plans/beta-milestones.md](archive/plans/beta-milestones.md) | Бета: вехи M0–M34 и их спецификации |
 
 Новый документ получает строку в этой таблице.
