@@ -1,5 +1,5 @@
 ---
-status: ready
+status: done
 type: chore
 priority: 3
 size: s

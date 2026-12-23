@@ -39,7 +39,7 @@ jobs:
       - id: versions
         run: |
           MANIFEST=ios/Packages/DaladaKit/Package.swift
-          CURRENT=$(sed -nE 's#.*github.com/(dkicekeeper|DKLapps)/DesignKit", exact: "([0-9]+\.[0-9]+\.[0-9]+)".*#\2#p' "$MANIFEST")
+          CURRENT=$(sed -nE 's#.*github.com/DKLapps/DesignKit", exact: "([0-9]+\.[0-9]+\.[0-9]+)".*#\1#p' "$MANIFEST")
           LATEST=$(git ls-remote --tags --refs https://github.com/DKLapps/DesignKit \
             | sed -E 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
           echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
@@ -75,7 +75,7 @@ jobs:
       - name: Bump the version
         run: |
           MANIFEST=ios/Packages/DaladaKit/Package.swift
-          sed -i '' -E "s#(github.com/(dkicekeeper|DKLapps)/DesignKit\", exact: \")$CURRENT(\")#\1$LATEST\3#" "$MANIFEST"
+          sed -i '' -E "s#(github.com/DKLapps/DesignKit\", exact: \")$CURRENT(\")#\1$LATEST\2#" "$MANIFEST"
           grep -n '/DesignKit"' "$MANIFEST"
           grep -q "exact: \"$LATEST\"" "$MANIFEST"
 
