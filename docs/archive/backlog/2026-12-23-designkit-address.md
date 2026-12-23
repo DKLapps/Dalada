@@ -1,10 +1,11 @@
 ---
-status: ready
+status: done
 type: chore
 priority: 3
 size: s
 created: 2026-12-23
 updated: 2026-12-23
+pr: 103
 ---
 # Адрес DesignKit в Package.swift
 
