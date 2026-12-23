@@ -1,9 +1,8 @@
 # Dalada — заметки для Claude
 
-iOS-приложение для рыбалки и отдыха на природе в Казахстане; в App Store Казахстана с 2026-11-01
-(какая версия сейчас и что на проверке — `docs/release.md`, «Где мы сейчас»). Документы — в `docs/`: паспорт `docs/project.md`, оглавление `docs/README.md`, текущее состояние,
-план после выхода и выпуск обновлений — `docs/release.md`, открытые задачи — `docs/backlog/`, решения
-владельца — `docs/decisions/`; вехи беты и их спецификации — в архиве (`docs/archive/plans/`).
+iOS-приложение для рыбалки и отдыха на природе в Казахстане; в App Store Казахстана с 2026-11-01. Какая
+версия сейчас и что на проверке — `docs/release.md`, «Где мы сейчас». Паспорт — `docs/project.md`,
+открытые задачи — `docs/backlog/`, решения владельца — `docs/decisions/`, оглавление — `docs/README.md`.
 
 ## Язык и стиль
 
@@ -13,13 +12,35 @@ iOS-приложение для рыбалки и отдыха на природ
 - `.xcstrings` пишем в формате Xcode (ключи по алфавиту, разделитель `" : "`, отступ 2, без перевода
   строки в конце) — иначе Xcode переписывает файл при сборке и появляются лишние изменения.
 
-## Структура
+## Что прочитать
 
-- `supabase/` — миграции (`migrations/`), тесты pgTAP (`tests/database/`), `config.toml`.
-- `ios/` — `project.yml` (XcodeGen; `.xcodeproj` не хранится в git), таргеты `Dalada/` и
-  `DaladaWidgets/` (Live Activity), модули в `Packages/DaladaKit` (DaladaCore → DaladaUI / MapEngine /
-  Backend / Persistence → Sync / TripLiveActivity → AppFeature).
-- `docs/` — бриф, анализ рынка, план продукта, архитектура, путь к бете.
+Подробности — в `docs/`, здесь только правила. Перед работой в области прочитай её документ; изменил
+поведение — поправь его тем же PR.
+
+| Работаешь над | Прочитай |
+|---|---|
+| Общая картина: из чего состоит, что где в репозитории | [docs/architecture.md](docs/architecture.md) |
+| Код `ios/`: модули, состояние, кэш и очередь, запись поездки, тесты | [docs/architecture-ios-app.md](docs/architecture-ios-app.md) |
+| Любой экран: компоненты, формы, списки, цвета, движение, DesignKit | [docs/domains/design.md](docs/domains/design.md) |
+| Карта, слои, новое место, поездки, следование, трансляция | [docs/domains/map.md](docs/domains/map.md) |
+| Подборки, карточка места, отчёт, улов, отзывы, обсуждения | [docs/domains/places.md](docs/domains/places.md) |
+| «Главная», профиль, друзья, настройки | [docs/domains/profile.md](docs/domains/profile.md) |
+| Сборы, экипировка, правила, справочник рыб, статьи | [docs/domains/lifehacks.md](docs/domains/lifehacks.md) |
+| Знакомство, гость, видимость, пуши, очки и значки, жалобы, шаринг | [docs/domains/cross-cutting.md](docs/domains/cross-cutting.md) |
+| `supabase/`: таблицы, RPC, приватность, пуши, расписания | [docs/architecture-backend.md](docs/architecture-backend.md); меняешь схему или данные — навык `supabase-migration` |
+| Тайлы, стиль карты, границы зон, «Карты без сети» | [docs/architecture-maps-geo.md](docs/architecture-maps-geo.md), [map/README.md](map/README.md) |
+| Места, статьи, правила, нацпарки редакции | [docs/content.md](docs/content.md) и README нужной папки `supabase/data/` |
+| Тексты на казахском | [docs/kk-proofreading.md](docs/kk-proofreading.md) |
+| Хостинг, workflow, бэкапы, переезд в РК | [docs/architecture-infra.md](docs/architecture-infra.md) |
+| Сборка на телефон, TestFlight, версия Xcode | [docs/testflight.md](docs/testflight.md) |
+| Выпуск, страница App Store, скриншоты | [docs/release.md](docs/release.md) |
+| Продвижение, события App Store, сайт | [docs/promotion.md](docs/promotion.md) |
+| Зачем функция сделана так: спецификации вех беты | [docs/archive/plans/beta-milestones.md](docs/archive/plans/beta-milestones.md) |
+
+Код: `ios/Dalada` (приложение), `ios/DaladaWidgets` (Live Activity), `ios/Packages/DaladaKit` (весь код, восемь
+модулей: DaladaCore → DaladaUI / MapEngine / Backend / Persistence → Sync / TripLiveActivity → AppFeature),
+`supabase/`, `map/`, `appstore/`, сайт — `docs/public/`. Проект Xcode генерирует XcodeGen из `ios/project.yml`, в git
+его нет.
 
 ## База данных: правила
 
@@ -68,93 +89,18 @@ iOS собирается только на Mac (Xcode 27 — iOS 27 SDK, мин�
 обновление в App Store — `docs/release.md`, «Выпуск обновлений» (сначала поднять
 `MARKETING_VERSION`).
 
-## Компоненты интерфейса: DesignKit или Dalada
+## Компоненты интерфейса
 
-Дизайн-система — пакет [DesignKit](https://github.com/DKLapps/DesignKit) (общий с Tenra). Перед
-тем как писать новый компонент, ищи готовый в DesignKit: Gallery в TestFlight (у каждого компонента —
-стили, состояния и скелетон) и `docs/design-system.md` в DesignKit (§0 — полный список). Что уже
-есть для задач Dalada:
+Интерфейс — только из [DesignKit](https://github.com/DKLapps/DesignKit) (общий с Tenra и Platina). Правила — в блоке
+`designkit:agents` ниже; что своё у Dalada — [docs/domains/design.md](docs/domains/design.md).
 
-| Нужно | В DesignKit |
-|---|---|
-| Иконки | с DesignKit 8.29.0 — **Phosphor** (решение владельца 2026-12-09): `DesignKitTheme.symbols = .phosphor` в `AppBootstrap` и в `WidgetBootstrap` (расширение виджетов). Имена в коде и данных — Apple-овские (`"fish"`, `place.type.systemImage`); свои символы — `Image(symbol:)`, `UIImage.symbol(_:)`, `symbol:` у `Label` / `Button` / `Menu` / `Tab` (линт `system-symbol` предупреждает о `systemName:` / `systemImage:`), где у Phosphor пары нет — рисуется символ Apple. Каталог — продукт `DesignKitPhosphor` у `AppFeature` и `TripLiveActivity` (без него `.phosphor` молча рисует Apple; CI iOS проверяет, что он в приложении и в расширении). `systemImageName:` у App Shortcuts остаётся Apple |
-| Поверхности | с DesignKit 8.12.0 карточки, секции, чипы, плитки и плашки иконок — **серая заливка**, а не Liquid Glass: `DesignKitTheme.surface = .fill` в `AppEnvironment` (решение владельца 2026-11-23: меньше стекла). Кнопки, таб-бар, меню «+» на карте (`GlassActionMenu`) и поле сообщения остаются стеклом; панель записи поездки поверх карты — материал. Страница под карточками — белая (`AppColors.Background.page`; до DesignKit 8.21.0 `base`), иначе серое сольётся. Своё серое внутри карточки — `AppColors.Background.container` / `.containerStrong` (8.21.0; до неё `.surfaceNeutral1` / `.surfaceNeutral2`), где нужен `Color` — `surface.container` из `@Environment(\.surfaceStyle)`, не `AppColors.bgCard` / `bgMuted` (на серой карточке пропадают) |
-| Кнопки, карточки, строки | `DSButton` (иконка, загрузка, роль, размер), `cardStyle`, `UniversalRow` (деталь — `config: .info, accessory: .info(…)`), `DisclosureChevron` |
-| Строка своего предмета | `ItemRow` (3.6.0): значок в кружке (`.symbol`) или сверху (`.glyph`), заголовок, описание, строки фактов `MetaLine` («12 окт. · 14,2 км · 3 ч», через «·»; ярлыки со значками — `separator: .space`), аксессуар справа; так нарисованы поездки, места, статьи, снаряжение. Факты под заголовком в других местах — тоже `MetaLine` |
-| Очередь отправки | `PendingItemCard` (3.6.0): «ждёт отправки» / «не удалось отправить» с «Повторить» и «Удалить», содержимое — слотом; `discardConfirmation:` — свой вопрос перед удалением (поездки) |
-| Бейджи, оценки, числа | `Badge`, `TrendBadge`, `StatTile`, `StatsStrip`, `StreakCard`, `Rating` / `RatingPicker`, сводка оценок `RatingSummary` (4.1.0: средняя, звёзды, полоски по звёздам) |
-| Выбор | `ChipPicker` (`allTitle:` — чип «Все», `inset: AppSpacing.lg` — в карточке формы), `SegmentedPicker`, `SelectionIndicator` |
-| Загрузка, пусто, ошибка | скелетоны (ниже), `EmptyState`, `RecommendationBox`, `LinearProgressBar(value:)`; низ списка, который грузится страницами, — `LoadMoreFooter(state:onLoad:)` (4.1.0: сам просит следующую страницу, скелетоны, «Повторить», конец), раньше конца — `.onReachEnd(of:in:threshold:)` |
-| Формы | `EditSheetContainer(wrapInForm: false)` (✕ и ✓ в тулбаре, `isSaving:` — индикатор вместо ✓, `saveTitle:` — имя ✓ для VoiceOver) поверх `ScrollView` с карточками `FormSection` (с DesignKit 8.0.0 — одна карточка, с 8.12.0 у Dalada серая, разделители под текстом строк рисует сама секция, `Divider()` между строками не ставим; чипы с `inset:` и ленты фото с `.fullWidthRow()` идут под край карточки); строки `FormTextField(style: .row / .rowMultiline)` и `UniversalRow` с аксессуаром (7.0.0, одна строка вместо двенадцати): `.menu`, `.picker` (длинный список с поиском), `.stepper`, `.date`, `.slider`, `.toggle`, `.action`, `.checkmark`, `role: .destructive` для удаления; `config` по умолчанию `.standard` (карточка); подпись-строка для `PhotosPicker` — `UniversalRow` без аксессуара с `.contentShape(Rectangle())`; ошибки — `InlineStatusText`; у поля с лимитом в модели — `limit:` (4.1.0, `FormTextField` и `MessageComposer`: «980/1000» с 80% лимита). Системный `Form` в новых экранах не используем |
-| Экраны и списки | с DesignKit 8.0.0 — один вид: белая страница, `ScrollView` из карточек `FormSection` и карточек (`List` не используем, кроме лент карточек: отзывы, обсуждения, комментарии). Свои вещи (экипировка, чеклисты, зоны) — `CardList(layout: .section)` с одним набором действий: тап открывает, долгое нажатие — «Изменить» и «Удалить» (`common.edit` / `common.delete`, удаление с подтверждением), в панели `.cardListToolbar` — выбор нескольких (`common.deleteSelectedConfirm`), свой порядок и «+». Смахиваний нет. Свой порядок — `sort_order` у `gear_items` и `checklists` (`ListsStore.moveGear` / `moveOwnLists`). Строка-кнопка или ссылка в секции ставит `.rowDividerInset(…)` на себя (метка не передаёт отступ наружу; `ItemRowMetrics.symbolInset` — после кружка `ItemRow` или аватара) Часть экрана, которая сворачивается (участники поездки под аватарами, секция «Дополнительно» формы), — `ExpandableSection` и `FormSection(header:isExpanded:)` (8.25.0), не `DisclosureGroup`: тот обрезает карточки. Обновить потягиванием — `.dsRefreshable { … }` (8.21.0: ртуть из Dynamic Island) на самом `ScrollView` или `List`, не системный `.refreshable` (линт DesignKit предупреждает) |
-| Поиск | системный `.searchable`; недавние запросы и подсказки под полем — `.dsSearchSuggestions` (3.5.0), недавние запросы экран хранит в `@AppStorage` под своим ключом (`places.recentSearches`, `friends.recentSearches`) |
-| Заголовки разделов | `SectionHeader`; с 3.2.0 он рисует `systemImage` в любом стиле (раньше только в `.large`), поэтому заголовки Dalada — без значка, пока он не нужен на экране |
-| Люди и сообщество | `Avatar`, `PersonRow` (`style: .card` — шапка профиля), `CommentRow`, `ThreadCard`, `ReviewCard`, `ReactionButton`, поле сообщения `MessageComposer`. Ответы в обсуждениях и комментарии — `CommentRow` (автор, аватар, цитата, «респект», время у каждого), а не `MessageBubble` и `ConversationDivider`: те для переписки двоих, а её в Dalada нет |
-| Достижения и прогресс | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `ChecklistRow` / `ChecklistSummaryRow` |
-| Фото | `PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer` (с масштабом); фото по ссылке — `RemotePhoto` (скелетон, пока грузится; грузит `PhotoCache` через `DesignKitPhotoLoader`, подключён в `AppBootstrap`) |
-| Контент | `ThumbnailCard` / `ThumbnailRow`, `ArticleBody` (статьи), `ExpandableText`, `ActivityTimeline`, `MonthCalendar` |
-| Остальное | картинки для Stories — `ShareCardSheet` / `ShareCardFrame` со стилем `ShareCard.Style.dalada`; мини-плеер записи — `LiveSessionBar`; офлайн-карты — `DownloadRow`; вопрос и праймер перед системным запросом разрешения — `PromptSheet`; онбординг — `OnboardingPager` / `OnboardingPage`; меню «+» на карте — `GlassActionMenu` |
-| Цвета на карте | `AppColors.Palette` (3.7.0): глубокие оттенки с `UIColor`, одинаковые в обеих темах, белый символ на них читается; какой тип места или слой какого цвета — `MapEngine/MapColors.swift`. Зоны запретов — токены статусов (`AppColors.Status`). Системные цвета (`.systemTeal` и т. п.) на карте не используем |
-| Эффекты | `docs/motion.md` DesignKit: `.celebration`, `.completionMoment`, `.holographic` + `.interactiveTilt`, `.dissolve`, `AuroraBackground`, `.spotlight` и другие |
-| Время, пояснения, озвучивание (8.9.0) | когда было — `RelativeTime(date)` («5 мин назад» обновляется само, давнее — датой; текстом — `Formatting.relativeTime`), сколько идёт — `RelativeTime(start, style: .clock)`; ⓘ с пояснением к показателю — `Text(подпись).infoTip(текст, title: подпись)` после своей подписи (давление за сутки в погоде места: за какой срок и когда «стабильное»; в `StreakCard` и `RatingSummary` места для ⓘ нет); выбор из длинного списка с поиском и «Создать» — `SearchablePicker` (экипировка в чеклист, `GearPickerView`: «Создать» кладёт предмет в «Прочее»; тип места — меню, их девять); итог действия для VoiceOver — `AccessibilityAnnouncer.announce(String(localized: "common.saved"))` |
-| Текст и значки статуса | `AppColors.Status.negativeText` / `.warningText` / `.positiveText` (8.9.0, 4.5:1 на странице и на бледной подложке): ошибки, «пауза», «сошли с маршрута», «на проверке» в `MetaLine`, «проверено», «друзья». `AppColors.Status.negative` / `.warning` / `.positive` — только заливки, полосы, графики и зоны на карте; `Badge`, `RecommendationBox` и `InlineStatusText` делают текст читаемым сами (статусы правил — через них). Свой цвет текстом — `AppColors.readable(цвет)` на `AppColors.pale(цвет)` |
-
-Своё — только если в DesignKit нет подходящего (и тогда — сначала PR в DesignKit, см. ниже).
-
-Значения дизайна — только токены DesignKit: `AppColors` (и `AppColors.Palette` для карты),
-`AppTypography`, `AppSpacing`, `AppRadius`, `AppIconSize`, `AppAnimation`. Литералы (`Color(red:)`,
-`.orange`, `.font(.title2)`, `.font(.system(size: 14))`, `.padding(12)`, `spacing: 6`,
-`cornerRadius: 8`, `.easeInOut(duration:)`), а также `.swipeActions` и системный `Form` ловит
-`scripts/designkit_lint.sh` (проверки DesignKit той версии, на которой собрано приложение; с
-8.9.0 вместо своих `design_lint.py` и `section_rows_lint.py`), задача «Design lint» в CI
-(`ios.yml`). Падает только на значениях сверх
-`scripts/design-lint-baseline.json`; в базе намеренно два файла: картинка для Stories
-(`ShareCardViews`, холст фиксированного размера) и Live Activity (`TripLiveActivity`, системные
-стили текста по HIG). Оправданное исключение — `// design-lint:ignore <причина>` в той же
-строке (символ размером с текст, прицел поверх карты). Стало меньше —
-`scripts/designkit_lint.sh tokens --update-baseline`.
-
-Строки секции (`FormSection`, `CardList(layout: .section)`) стоят вплотную, поэтому
-каждая отступает сама: строки DesignKit — да (`UniversalRow`; `ItemRow` 12 pt и `ChecklistRow`
-8 pt с DesignKit 8.1.0, в стопке со своими промежутками — `verticalPadding: 0`), своя строка —
-`.padding(.vertical, AppSpacing.md)`. Кнопка или ссылка вокруг строки со значком слева несёт
-`.rowDividerInset(_:)` (метка не передаёт отступ наружу; для `ItemRow` с `.symbol` —
-`ItemRowStyle.standard.symbolDividerInset`). Это проверяет тот же `scripts/designkit_lint.sh`
-в задаче «Design lint»; исключение — `// section-rows-lint:ignore <причина>` на первой
-строке ряда (сводка погоды «сейчас»).
-
-Движение по правилам DesignKit (`docs/motion.md`): анимации — пружинами `AppAnimation.snappy`
-(ответ на касание) и `.smooth` (меняется содержимое), без голого `withAnimation {}`; появление —
-`.riseIn` (карточка, подсказка) и `.popIn` (чип, значок); данные сменяют скелетон через
-`.transition(.skeletonReveal)` у содержимого, `.transition(.opacity)` у скелетона и
-`.animation(AppAnimation.smooth, value: <идёт загрузка>)` на контейнере; то, что идёт сейчас, —
-`.symbolPulse(.breathe)` (трансляция) и `.symbolPulse(.working)` (отправка, поиск); итог
-сохранения — `HapticManager.play(.confirm)` / `.fail`. Меню «+» на карте — `GlassActionMenu`.
-
-У каждого компонента DesignKit с данными есть скелетон `<Имя>Skeleton` той же формы: пока данные
-грузятся, показывай его на месте компонента, а не `ProgressView()`. Строка без своего скелетона —
-`SkeletonRow`; на скелетон целиком — `.skeletonLoadingLabel()` (VoiceOver читает его одним элементом, ключ `skeleton.loading`).
-
-Компонент идёт в DesignKit, если выполнены оба условия (правило «двух потребителей» отменено
-владельцем в октябре 2026: общим делается всё, что может быть общим, даже если нужно одному
-приложению):
-1. **Не знает данных приложения**: принимает текст, числа, даты, цвета, иконки, замыкания и
-   `@ViewBuilder`-слоты — никаких `Place`, `Trip`, `Catch`, сторов и сервисов. Если зависимость от
-   модели можно заменить параметром — тоже DesignKit, а переходник (`RuleStatus` → `Badge`)
-   остаётся здесь маленькой обёрткой.
-2. **Отвечает на «как выглядит», а не «что значит»**: карточка, строка, бейдж, выбор — да;
-   «карточка улова», «форма чекина» — нет.
-
-Перенос — PR в DesignKit по его чеклисту (CLAUDE.md DesignKit): нейтральное имя и API, скелетон,
-экземпляр в Gallery, снапшот-тест. Здесь остаётся тонкий переходник со старым именем, который
-отдаёт модели Dalada в параметры и слоты.
-
-Признаки, что компонент остаётся в Dalada: в названии слово предметной области (Place, Trip,
-Catch, Rule, Gear), или он сам загружает данные и управляет навигацией. Новая версия DesignKit
-приходит сама (workflow **DesignKit update**). Что добавлено и изменилось в каждой версии и как на
-неё перейти: [CHANGELOG.md](https://github.com/DKLapps/DesignKit/blob/main/CHANGELOG.md)
-DesignKit (тот же текст: её release notes и экран Updates в Gallery). Визуальные изменения в
-разделе **Changed**, замены старого на новое в **Migration**.
+- Перед новым компонентом ищи готовый: `docs/components.md` DesignKit и таблица в design.md. Нет подходящего —
+  сначала PR в DesignKit, здесь тонкий переходник. Своё остаётся здесь, только если оно знает данные Dalada.
+- Поверхности — серая заливка на белой странице, не стекло; иконки — Phosphor, через `symbol:`.
+- Форма — `EditSheetContainer` с `FormSection`, список своих вещей — `CardList`; без `Form`, `.swipeActions` и
+  `.refreshable`.
+- Значения — только токены. Проверка перед пушем — `scripts/designkit_lint.sh`, в CI — «Design lint».
+- Версию поднимает workflow **DesignKit update**, а не человек.
 
 ## Секреты
 

@@ -16,6 +16,7 @@
 | [domains/places.md](domains/places.md) | «Места»: подборки, карточка места, отчёт и улов, отзывы, обсуждения |
 | [domains/lifehacks.md](domains/lifehacks.md) | «Лайфхаки»: сборы, экипировка, правила, рыбы, статьи |
 | [domains/cross-cutting.md](domains/cross-cutting.md) | Знакомство, гость, видимость, уведомления, вклад, модерация, шаринг |
+| [domains/design.md](domains/design.md) | Дизайн: чем из DesignKit рисуем, формы, списки, движение, линт |
 | [architecture.md](architecture.md) | Архитектура: обзор, схема, что где в репозитории |
 | [architecture-ios-app.md](architecture-ios-app.md) | Приложение iOS |
 | [architecture-backend.md](architecture-backend.md) | Бэкенд на Supabase, приватность в базе |

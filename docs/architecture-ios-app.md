@@ -1,7 +1,7 @@
 # Приложение iOS
 
-Как устроен код в `ios/`. Правила интерфейса и DesignKit — `CLAUDE.md`, спецификации экранов —
-[вехи беты](archive/plans/beta-milestones.md), план до реализации —
+Как устроен код в `ios/`. Экраны по вкладкам — `docs/domains/`, интерфейс и DesignKit —
+[domains/design.md](domains/design.md), спецификации — [вехи беты](archive/plans/beta-milestones.md), план до реализации —
 [в архиве](archive/plans/2026-09-29-architecture-ios-app.md).
 
 ## Основа
