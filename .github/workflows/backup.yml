@@ -61,7 +61,9 @@ jobs:
         run: bash map/r2_env.sh
 
       - name: Tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age rclone postgresql-client > /dev/null
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone postgresql-client > /dev/null
+          bash .github/scripts/install_age.sh
 
       # Та же версия CLI, что в supabase.yml.
       - uses: supabase/setup-cli@v1
@@ -125,7 +127,9 @@ jobs:
         run: bash map/r2_env.sh
 
       - name: Tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age rclone > /dev/null
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone > /dev/null
+          bash .github/scripts/install_age.sh
 
       - uses: supabase/setup-cli@v1
         with:
