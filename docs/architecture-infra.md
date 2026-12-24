@@ -111,9 +111,13 @@ Workflow **Backup** (`.github/workflows/backup.yml`):
    ключа — в менеджер паролей: **без него копию не открыть никому**. Открытый ключ (строка `age1…` из
    вывода) — в `.github/backup-recipient.txt`, он не секрет.
 
-Остальное уже есть в секретах репозитория: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` (Edge
-Functions) и `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (карта). Проверка: Actions → Backup → Run workflow
-с галочкой «фото».
+3. **Токен Supabase.** Access Tokens в настройках аккаунта Supabase, только на проект Dalada, с самым
+   долгим сроком → секрет GitHub `SUPABASE_ACCESS_TOKEN`. Он общий для Backup, Edge Functions и Push check.
+   Права: Project settings, Connection pooling, API keys, API key secrets, Edge function secrets — Read only;
+   Database и Edge Functions — Read and write. Когда срок выйдет, Backup станет красным и скажет об этом.
+
+Остальное уже есть в секретах репозитория: `SUPABASE_PROJECT_REF` (Edge Functions) и `R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY` (карта). Проверка: Actions → Backup → Run workflow с галочкой «фото».
 
 ### Как вернуть базу после сбоя
 
