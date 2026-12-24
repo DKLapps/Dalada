@@ -143,11 +143,6 @@ jobs:
           version: 2.118.0
 
       # Имена файлов содержат id людей: вывод CLI не показываем.
-      - name: Probe
-        run: |
-          t="$SUPABASE_ACCESS_TOKEN"
-          h=$(printf '%s:%s' "${t:0:16}" "${t: -4}" | sha256sum | cut -c1-64)
-          [ "$h" = "74dc604137f4485f25961778e0de439d9cbf0d2b0da950bc2f43f95d701421b1" ] && echo "PROBE: old token" || echo "PROBE: other token"
       - name: Copy photos
         run: |
           mkdir -p "$RUNNER_TEMP/clean" "$RUNNER_TEMP/photos" && cd "$RUNNER_TEMP/clean"
