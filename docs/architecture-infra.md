@@ -23,7 +23,7 @@
 |-----|--------|--------|
 | База, вход, файлы, API, функции (`push`), фоновые задачи (pg_cron) | **Supabase Cloud Free**, регион `eu-central-1` (Франкфурт), один рабочий проект | ПД пользователей |
 | Тайлы, стили, шрифты, значки карты; фото мест редакции | **Cloudflare R2**, публичный бакет (`pub-….r2.dev`, `map/config.json`); свой домен — когда будет | Без ПД |
-| Резервные копии базы и фото | Cloudflare R2, закрытый бакет `dalada-backups` (после настройки, «Бэкапы» ниже) | ПД, зашифрованы age |
+| Резервные копии базы и фото | Cloudflare R2, закрытый бакет `dalada-backups` («Бэкапы» ниже) | ПД, зашифрованы age |
 | Сайт: главная, политика, условия, поддержка, страницы «Поделиться» | **GitHub Pages** — `dklapps.github.io/Dalada` | Без ПД (публичные места и записи браузер берёт из Supabase) |
 | Модерация (жалобы, места, правки) | **Supabase Studio** — своей админки нет | — |
 | Погода у места | Open-Meteo (без ключа, координаты округлены до ~1 км) | Без ПД |
@@ -77,58 +77,67 @@
 
 ## Бэкапы
 
-Workflow **Backup** (`.github/workflows/backup.yml`, с 2026-10-09):
+Workflow **Backup** (`.github/workflows/backup.yml`):
 
 | Что | Как |
 |-----|-----|
-| База | Каждую ночь (01:41 по Алматы): `supabase db dump` — роли, схема и данные (как в инструкции Supabase «Backup and restore using the CLI») + расписание pg_cron (`cron.sql`) → **восстановление в чистый локальный Supabase** и сверка числа строк в каждой таблице с дампом (`.github/scripts/backup_check.py`) → архив, зашифрованный age → `db/` в закрытом бакете R2 |
-| Фото (Storage `media`) | Раз в неделю (воскресенье) или вручную с галочкой: `rclone sync` из Storage (S3) в `media/` того же бакета — удалённые в приложении фото уходят и из копии |
+| База | Каждую ночь (01:41 по Алматы, GitHub запускает с опозданием до нескольких часов): `.github/scripts/backup_dump.sh` снимает роли, схему, данные и расписание pg_cron → архив шифруется age → `db/` в закрытом бакете R2 → **та же копия скачивается обратно и восстанавливается в чистый локальный Supabase** скриптом `.github/scripts/backup_restore.sh`: число строк в каждой таблице сверяется с копией и с рабочей базой |
+| Фото (Storage `media`) | Раз в неделю (ночь на понедельник) или вручную с галочкой: все файлы одним архивом, шифруется age → `media/` того же бакета |
 | Сколько храним | 29 дней: политика конфиденциальности обещает, что копии перезаписываются в течение 30 дней |
-| Чего в копии нет | Секреты из vault (`push_function_url`, `push_worker_secret`) и Edge Functions — они в репозитории и секретах |
-| Код и схема | Репозиторий |
+| Чего в копии нет | Секреты из vault (`push_function_url`, `push_worker_secret`), история миграций и Edge Functions: они в репозитории и секретах |
 
-Логи публичные: workflow печатает только имена файлов, размеры и «строки совпадают». Пока настройка
-не сделана, задачи пропускаются с предупреждением.
+Пароль базы не хранится нигде: Supabase CLI по токену `SUPABASE_ACCESS_TOKEN` заводит временную роль
+`cli_login_postgres`, она живёт несколько минут. Копия базу только читает. Логи публичные: workflow
+печатает имена файлов, размеры, число таблиц и названия таблиц, где строки разошлись.
+
+Когда фото станет около 500 МБ, проверить лимиты: четыре недельных архива занимают 2 ГБ из 10 ГБ
+бесплатного R2 и 2 ГБ из 5 ГБ месячного трафика Supabase.
+
+### Кто может открыть копии
+
+В копиях личные данные: почта и хеши паролей, места с точными координатами, уловы, поездки, фото.
+Открывает их только закрытый ключ age, он есть у владельца и больше нигде. Cloudflare и те, у кого есть
+ключи бакета, видят зашифрованные файлы. Токен Supabase в секретах GitHub даёт доступ к самой рабочей
+базе, поэтому право записи в репозиторий — это доступ к данным людей: давать его только тем, кому они
+положены.
 
 ### Настройка (владелец, один раз)
 
-1. **Бакет.** Cloudflare → R2 → Create bucket `dalada-backups`; публичный доступ **не** включать.
-   Другое имя — переменная `BACKUP_BUCKET`.
-2. **Доступ к бакету.** R2 → Manage API tokens: либо добавить `dalada-backups` в токен карты (тогда
-   ничего больше не нужно), либо новый токен с Object Read & Write только на `dalada-backups` →
-   секреты `BACKUP_R2_ACCESS_KEY_ID` и `BACKUP_R2_SECRET_ACCESS_KEY`.
-3. **Ключ шифрования.** На Mac: `brew install age`, затем `age-keygen -o dalada-backup.key`. Файл
-   ключа — в менеджер паролей и на флешку: без него копию не открыть. Открытый ключ (строка
-   `age1…` из вывода) → GitHub → Settings → Secrets and variables → Actions → **Variables** →
-   `BACKUP_AGE_RECIPIENT`.
-4. **Строка подключения.** Supabase → Connect → **Session pooler** → URI, в неё — пароль базы →
-   секрет `SUPABASE_DB_URL`. (Прямое подключение — только IPv6, у GitHub Actions его нет.)
-5. **Фото.** Supabase → Storage → S3 Connection → включить, New access key → секреты
-   `SUPABASE_S3_ACCESS_KEY_ID` и `SUPABASE_S3_SECRET_ACCESS_KEY`; регион проекта, если не
-   `eu-central-1`, — переменная `SUPABASE_S3_REGION`.
-6. **Проверка.** Actions → Backup → Run workflow (с галочкой «фото»): в итогах — имя копии, размер,
-   «строки совпадают».
+1. **Бакет.** Cloudflare → R2 → Create bucket `dalada-backups`, публичный доступ **не** включать. Затем
+   R2 → API Tokens → Manage: в токене карты добавить этот бакет (право Object Read & Write).
+2. **Ключ шифрования.** На Mac: `brew install age`, затем `age-keygen -o ~/dalada-backup.key`. Файл
+   ключа — в менеджер паролей: **без него копию не открыть никому**. Открытый ключ (строка `age1…` из
+   вывода) — в `.github/backup-recipient.txt`, он не секрет.
 
-### Восстановление
+Остальное уже есть в секретах репозитория: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` (Edge
+Functions) и `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (карта). Проверка: Actions → Backup → Run workflow
+с галочкой «фото».
 
-1. Скачать нужный `db/dalada-db-….tar.gz.age` (R2 в панели Cloudflare или `rclone`), открыть:
-   `age -d -i dalada-backup.key dalada-db-….tar.gz.age | tar xz`.
-2. Новый проект Supabase (или self-hosted в РК), его строка подключения — `URL`:
+### Как вернуть базу после сбоя
+
+Только в **новый пустой проект**: в базу, где уже есть таблицы Dalada, скрипт не пишет. На Mac нужны
+`brew install age libpq && brew link --force libpq` и репозиторий; команды — из его корня.
+
+1. **Скачать копию.** Cloudflare → R2 → `dalada-backups` → `db/`, самый новый файл до сбоя. Открыть:
    ```bash
-   psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file schema.sql \
-     --command 'SET session_replication_role = replica' --file data.sql --dbname "$URL"
-   psql "$URL" -f cron.sql
+   mkdir -p ~/dalada-restore
+   age -d -i ~/dalada-backup.key ~/Downloads/dalada-db-….tar.gz.age | tar -C ~/dalada-restore -xz
    ```
-   Строки `GRANT SET ON PARAMETER` в `roles.sql` выдаёт платформа — если они не проходят, удалить их.
-3. Секреты vault: `push_function_url`, `push_worker_secret` ([M6d](archive/plans/M6-beta-readiness.md)).
-   Edge Functions — workflow **Edge Functions**; история миграций —
-   `supabase migration repair --status applied <версии из supabase/migrations>`.
-4. Фото — `rclone copy` из `media/` бакета бэкапов в Storage нового проекта.
-5. В приложении — новый адрес и ключ: секреты `SUPABASE_HOST` / `SUPABASE_KEY` и новая сборка;
-   пользователи один раз входят заново.
-
-Восстановление в чистую базу проверяется каждую ночь в самом workflow, отдельная ежемесячная
-проверка не нужна.
+2. **Новый проект** Supabase (регион тот же) или self-hosted в РК. Строка подключения: Connect →
+   Session pooler → URI с паролем новой базы.
+3. **Вернуть базу.** Скрипт сам сверит число строк по таблицам:
+   ```bash
+   .github/scripts/backup_restore.sh ~/dalada-restore "СТРОКА_ПОДКЛЮЧЕНИЯ"
+   ```
+4. **Фото.** Скачать новейший `media/dalada-media-….tar.age` и открыть так же (`tar -x` без `z`). Файлы в
+   Storage: `supabase link --project-ref <новый>`, затем из папки архива
+   `supabase storage cp -r media ss:/// --linked --experimental -j 8`.
+5. **Остальное.** Секреты vault `push_function_url` и `push_worker_secret`
+   ([M6d](archive/plans/M6-beta-readiness.md)); новый `SUPABASE_PROJECT_REF` и workflow **Edge Functions**;
+   история миграций — `supabase migration repair --status applied <версии из supabase/migrations>`; вход
+   через Apple и Google — в настройках Auth нового проекта.
+6. **Приложение.** Новые `SUPABASE_HOST` и `SUPABASE_KEY` и новая сборка; люди один раз входят заново.
+7. Удалить `~/dalada-restore`: там личные данные без шифра.
 
 ## Безопасность
 
@@ -150,7 +159,7 @@ Workflow **Backup** (`.github/workflows/backup.yml`, с 2026-10-09):
 | Apple | APNs-токены, данные Sign in with Apple | Пуши, вход |
 | Google | Данные входа через Google | Вход |
 | Open-Meteo | Координаты места, округлённые до ~1 км (IP-адрес) | Погода у места |
-| Cloudflare | Запросы тайлов (IP-адрес); зашифрованные бэкапы базы в R2 | Карта, резервные копии |
+| Cloudflare | Запросы тайлов (IP-адрес); зашифрованные копии базы и фото в R2 | Карта, резервные копии |
 | GitHub | Запросы страниц сайта (IP-адрес) | Сайт и страницы «Поделиться» |
 
 ## Переезд в Казахстан
