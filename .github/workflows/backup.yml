@@ -91,7 +91,7 @@ jobs:
           tar -C "$RUNNER_TEMP/dump" -czf - . \
             | age -R .github/backup-recipient.txt -r "$(age-keygen -y "$RUNNER_TEMP/run.key")" -o "$RUNNER_TEMP/$name"
           rm -rf "$RUNNER_TEMP/dump"
-          rclone copyto "$RUNNER_TEMP/$name" "r2:$BACKUP_BUCKET/db/$name"
+          rclone copyto --s3-no-head "$RUNNER_TEMP/$name" "r2:$BACKUP_BUCKET/db/$name"
           rclone delete "r2:$BACKUP_BUCKET/db" --min-age "${KEEP_DAYS}d"
           echo "name=$name" >> "$GITHUB_ENV"
           echo "size=$(du -h "$RUNNER_TEMP/$name" | cut -f1)" >> "$GITHUB_ENV"
@@ -158,7 +158,9 @@ jobs:
           [ "$files" -ge "$expected" ] || { echo "::error::Скачалось фото: $files, а в Storage их $expected"; exit 1; }
           name="dalada-media-$(date -u +%Y%m%d-%H%M).tar.age"
           tar -C "$RUNNER_TEMP/photos" -cf - . | age -R "$GITHUB_WORKSPACE/.github/backup-recipient.txt" -o "$RUNNER_TEMP/$name"
-          rclone copyto "$RUNNER_TEMP/$name" "r2:$BACKUP_BUCKET/media/$name"
+          rclone copyto --s3-no-head "$RUNNER_TEMP/$name" "r2:$BACKUP_BUCKET/media/$name"
+          rclone cat "r2:$BACKUP_BUCKET/media/$name" | cmp - "$RUNNER_TEMP/$name" \
+            || { echo "::error::Архив фото в бакете не совпадает с отправленным"; exit 1; }
           rclone delete "r2:$BACKUP_BUCKET/media" --min-age "${KEEP_DAYS}d"
           line="Фото: $files файлов, $(du -h "$RUNNER_TEMP/$name" | cut -f1), \`media/$name\`"
           echo "$line"; echo "### $line" >> "$GITHUB_STEP_SUMMARY"
