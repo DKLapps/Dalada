@@ -145,11 +145,9 @@ jobs:
       # Имена файлов содержат id людей: вывод CLI не показываем.
       - name: Probe
         run: |
-          t="$SUPABASE_ACCESS_TOKEN"; echo "длина ${#t}, с пробелами: $([[ "$t" =~ [[:space:]] ]] && echo да || echo нет), вид sbp: $([[ "$t" == sbp_* ]] && echo да || echo нет), формат: $([[ "$t" =~ ^sbp_(oauth_)?[a-f0-9]{40}$ ]] && echo верный || echo другой)"
-          b="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF"
-          for e in "" /api-keys "/api-keys?reveal=true" /config/database/pooler /functions /secrets /postgrest /config/storage /config/auth /network-restrictions; do
-            echo "$e $(curl -s -o r.json -w '%{http_code}' -H "Authorization: Bearer $t" "$b$e") $(jq -r 'if type=="object" then (.message // "") else "" end' r.json 2>/dev/null | cut -c1-150)"; rm -f r.json
-          done
+          t="$SUPABASE_ACCESS_TOKEN"
+          h=$(printf '%s:%s' "${t:0:16}" "${t: -4}" | sha256sum | cut -c1-64)
+          [ "$h" = "74dc604137f4485f25961778e0de439d9cbf0d2b0da950bc2f43f95d701421b1" ] && echo "PROBE: old token" || echo "PROBE: other token"
       - name: Copy photos
         run: |
           mkdir -p "$RUNNER_TEMP/clean" "$RUNNER_TEMP/photos" && cd "$RUNNER_TEMP/clean"
