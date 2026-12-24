@@ -5,7 +5,7 @@ priority: 1
 size: s
 created: 2026-11-26
 updated: 2026-12-24
-pr: PRNUM
+pr: 105
 ---
 # Настроить бэкапы базы и фото
 
