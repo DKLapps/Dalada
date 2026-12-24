@@ -2,35 +2,39 @@ name: Backup
 
 # Резервные копии рабочей базы и фото (docs/architecture-infra.md, «Бэкапы»).
 #
-# База — каждую ночь: роли, схема и данные через Supabase CLI (как в инструкции Supabase «Backup and
-# restore using the CLI») + расписание pg_cron → проверка восстановлением в чистую локальную базу →
-# шифрование age → закрытый бакет R2. Фото — раз в неделю: копия бакета Storage `media` в тот же бакет.
+# База — каждую ночь: дамп → шифрование age → закрытый бакет R2 → та же копия скачивается обратно,
+# расшифровывается и восстанавливается в чистую локальную базу, число строк сверяется. Фото — раз в
+# неделю: бакет Storage `media` одним зашифрованным архивом туда же.
 # Политика конфиденциальности обещает, что копии перезаписываются в течение 30 дней: храним 29.
 #
-# Настройка (один раз, владелец, docs/architecture-infra.md#бэкапы):
-#   секреты  SUPABASE_DB_URL — строка подключения Session pooler (с паролем базы);
-#            BACKUP_R2_ACCESS_KEY_ID / BACKUP_R2_SECRET_ACCESS_KEY — токен R2 на бакет бэкапов
-#              (если нет — берём R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY, им нужен доступ к бакету);
-#            SUPABASE_S3_ACCESS_KEY_ID / SUPABASE_S3_SECRET_ACCESS_KEY — ключи S3 к Storage (для фото);
-#   переменные BACKUP_AGE_RECIPIENT — открытый ключ age (age1…); закрытый — только у владельца;
-#            BACKUP_BUCKET — закрытый бакет R2 (по умолчанию dalada-backups), без публичного доступа;
-#            SUPABASE_S3_REGION — регион проекта для S3 Storage (по умолчанию eu-central-1).
-# Пока настройки нет, задачи пропускаются с предупреждением, а не падают каждую ночь.
+# Настройка: секреты SUPABASE_ACCESS_TOKEN и SUPABASE_PROJECT_REF (те же, что у Edge Functions),
+#   R2_ACCESS_KEY_ID и R2_SECRET_ACCESS_KEY (токен карты с правом и на бакет бэкапов); открытый ключ
+#   age — .github/backup-recipient.txt, он не секрет. Закрытый ключ — только у владельца.
+#   Переменная BACKUP_BUCKET — другое имя бакета (по умолчанию dalada-backups, без публичного доступа).
 #
 # Репозиторий публичный, логи — тоже: печатаем только размеры, имена файлов и «совпадает».
 on:
   schedule:
-    - cron: "41 20 * * *" # 01:41 по Алматы
+    - cron: "41 20 * * 1-6" # 01:41 по Алматы
+    - cron: "41 20 * * 0" # ночь на понедельник: база и фото
   workflow_dispatch:
     inputs:
       media:
-        description: "Скопировать и фото (иначе — только по воскресеньям)"
+        description: "Скопировать и фото (иначе — только раз в неделю)"
         type: boolean
         default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: backup
   cancel-in-progress: false
+
+# Явный bash включает pipefail: без него ошибка восстановления потерялась бы в `| tee`.
+defaults:
+  run:
+    shell: bash
 
 env:
   BACKUP_BUCKET: ${{ vars.BACKUP_BUCKET || 'dalada-backups' }}
@@ -44,167 +48,119 @@ jobs:
     name: Database
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v5
 
-      - name: Settings
-        id: settings
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
-        run: |
-          missing=()
-          [ -n "$SUPABASE_DB_URL" ] || missing+=("секрет SUPABASE_DB_URL")
-          [[ "$AGE_RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]] || missing+=("переменная BACKUP_AGE_RECIPIENT (age1…, 62 символа)")
-          if [ ${#missing[@]} -gt 0 ]; then
-            for m in "${missing[@]}"; do echo "::warning::Бэкап базы не настроен: нет $m (docs/architecture-infra.md#бэкапы)"; done
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # Пароль внутри строки подключения GitHub сам не скрывает — скрываем отдельно.
-          password=$(python3 -c "import sys, urllib.parse as u; print(u.unquote(u.urlsplit(sys.argv[1]).password or ''))" "$SUPABASE_DB_URL")
-          [ -n "$password" ] && echo "::add-mask::$password"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-
       - name: R2 access
-        if: steps.settings.outputs.ready == 'true'
         env:
-          R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: bash map/r2_env.sh
 
       - name: Tools
-        if: steps.settings.outputs.ready == 'true'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age rclone postgresql-client > /dev/null
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone postgresql-client > /dev/null
+          bash .github/scripts/install_age.sh
+          rclone lsf "r2:$BACKUP_BUCKET" > /dev/null 2>&1 \
+            || { echo "::error::Бакет $BACKUP_BUCKET не открывается: проверьте, что он есть и добавлен в токен R2"; exit 1; }
+          echo "Бакет $BACKUP_BUCKET открывается"
 
       # Та же версия CLI, что в supabase.yml.
       - uses: supabase/setup-cli@v1
-        if: steps.settings.outputs.ready == 'true'
         with:
           version: 2.118.0
 
+      # link запоминает версии сервисов рабочего проекта, и чистая база ниже поднимается на них же.
       - name: Dump
-        if: steps.settings.outputs.ready == 'true'
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
-          mkdir -p "$RUNNER_TEMP/dump"
-          cd "$RUNNER_TEMP/dump"
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only > /dev/null
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql > /dev/null
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only > /dev/null
-          # Расписание pg_cron лежит в схеме расширения и в дамп не попадает.
-          psql "$SUPABASE_DB_URL" -qtAX -v ON_ERROR_STOP=1 \
-            -c "select format('select cron.schedule(%L, %L, %L);', jobname, schedule, command) from cron.job order by jobname" > cron.sql
-          ls -la
-
-      # Восстановление в чистый локальный Supabase — как при настоящей аварии, только без строк GRANT SET
-      # ON PARAMETER (их выдаёт платформа). Если дамп битый, ночь заканчивается ошибкой, а не тишиной.
-      - name: Restore check
-        if: steps.settings.outputs.ready == 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/restore" && cd "$RUNNER_TEMP/restore"
+          mkdir -p "$RUNNER_TEMP/clean" && cd "$RUNNER_TEMP/clean"
           supabase init --force > /dev/null
-          supabase db start > /dev/null
-          target="postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres"
-          dump="$RUNNER_TEMP/dump"
-          check="$GITHUB_WORKSPACE/.github/scripts/backup_check.py"
-          grep -v '^GRANT SET ON PARAMETER' "$dump/roles.sql" > roles.check.sql
-          # При ошибке — только строки ERROR без DETAIL и CONTEXT: там бывают значения из строк.
-          psql --single-transaction --variable ON_ERROR_STOP=1 --quiet \
-            --file roles.check.sql --file "$dump/schema.sql" \
-            --command 'SET session_replication_role = replica' --file "$dump/data.sql" \
-            --dbname "$target" > restore.log 2>&1 \
-            || { grep -o 'ERROR: .*' restore.log | cut -c1-160 | head -3; echo "::error::Дамп не восстанавливается"; exit 1; }
-          psql "$target" -q -v ON_ERROR_STOP=1 -f "$dump/cron.sql" > /dev/null
-          # Строки сверяем с самим дампом, а не с рабочей базой: та меняется, пока идёт дамп.
-          python3 "$check" counts "$dump/data.sql" | sort > counts.dump
-          python3 "$check" sql "$dump/data.sql" > counts.sql
-          psql "$target" -qtAX -v ON_ERROR_STOP=1 -f counts.sql | sort > counts.restored
-          if cmp -s counts.dump counts.restored; then
-            echo "Восстановление: $(wc -l < counts.dump) таблиц, число строк совпадает с дампом"
-          else
-            echo "::error::После восстановления число строк не совпадает с дампом в таблицах:"
-            diff counts.dump counts.restored | grep '^[<>]' | cut -d'|' -f1 | sort -u || true
-            exit 1
-          fi
-          supabase stop --no-backup > /dev/null
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" > /dev/null 2> link.err \
+            || { echo "::error::Supabase не пустил к проекту, проверьте секрет SUPABASE_ACCESS_TOKEN: $(grep -v 'new version\|recommend' link.err | head -1 | cut -c1-200)"; exit 1; }
+          "$GITHUB_WORKSPACE/.github/scripts/backup_dump.sh" "$RUNNER_TEMP/dump"
 
+      # Второй получатель — ключ этого запуска: им копия открывается ниже для проверки, потом он
+      # исчезает вместе с машиной.
       - name: Encrypt and upload
-        if: steps.settings.outputs.ready == 'true'
-        env:
-          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
         run: |
           name="dalada-db-$(date -u +%Y%m%d-%H%M).tar.gz.age"
-          tar -C "$RUNNER_TEMP/dump" -czf - . | age -r "$AGE_RECIPIENT" -o "$RUNNER_TEMP/$name"
+          age-keygen -o "$RUNNER_TEMP/run.key" 2> /dev/null
+          tar -C "$RUNNER_TEMP/dump" -czf - . \
+            | age -R .github/backup-recipient.txt -r "$(age-keygen -y "$RUNNER_TEMP/run.key")" -o "$RUNNER_TEMP/$name"
           rm -rf "$RUNNER_TEMP/dump"
-          rclone copyto "$RUNNER_TEMP/$name" "r2:$BACKUP_BUCKET/db/$name" --s3-no-check-bucket
-          rclone lsl "r2:$BACKUP_BUCKET/db/$name" > /dev/null || { echo "::error::Копия не видна в бакете"; exit 1; }
+          rclone copyto --s3-no-head "$RUNNER_TEMP/$name" "r2:$BACKUP_BUCKET/db/$name"
           rclone delete "r2:$BACKUP_BUCKET/db" --min-age "${KEEP_DAYS}d"
+          echo "name=$name" >> "$GITHUB_ENV"
+          echo "size=$(du -h "$RUNNER_TEMP/$name" | cut -f1)" >> "$GITHUB_ENV"
+          rm "$RUNNER_TEMP/$name"
+
+      # Тот же скрипт возвращает базу после настоящего сбоя.
+      - name: Restore check
+        run: |
+          mkdir -p "$RUNNER_TEMP/restore"
+          rclone cat "r2:$BACKUP_BUCKET/db/$name" | age -d -i "$RUNNER_TEMP/run.key" | tar -C "$RUNNER_TEMP/restore" -xz
+          (cd "$RUNNER_TEMP/clean" && supabase db start > /dev/null)
+          .github/scripts/backup_restore.sh "$RUNNER_TEMP/restore" \
+            "postgresql://postgres:postgres@127.0.0.1:54322/postgres" | tee restore.txt
           count=$(rclone lsf "r2:$BACKUP_BUCKET/db" | wc -l)
-          size=$(du -h "$RUNNER_TEMP/$name" | cut -f1)
-          echo "Загружено: db/$name ($size); копий в бакете: $count"
           {
             echo "### Бэкап базы"
             echo "- \`db/$name\` — $size, зашифрован age"
-            echo "- восстановление в чистую базу проверено, строки совпадают с дампом"
+            sed 's/^/- /' restore.txt
             echo "- копий в бакете: $count (храним $KEEP_DAYS дней)"
           } >> "$GITHUB_STEP_SUMMARY"
 
   media:
     name: Photos
-    # Раз в неделю (ночь на понедельник по Алматы) или вручную с галочкой.
-    if: (github.event_name == 'schedule' && github.event.schedule == '41 20 * * *') || (github.event_name == 'workflow_dispatch' && inputs.media)
+    if: github.event.schedule == '41 20 * * 0' || inputs.media
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v5
 
-      - name: Settings
-        id: settings
-        env:
-          S3_KEY: ${{ secrets.SUPABASE_S3_ACCESS_KEY_ID }}
-          S3_SECRET: ${{ secrets.SUPABASE_S3_SECRET_ACCESS_KEY }}
-          SUPABASE_HOST: ${{ secrets.SUPABASE_HOST }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          # По расписанию — только по воскресеньям (UTC), вручную — всегда.
-          if [ "$EVENT" = "schedule" ] && [ "$(date -u +%u)" != "7" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if [ -z "$S3_KEY" ] || [ -z "$S3_SECRET" ] || [ -z "$SUPABASE_HOST" ]; then
-            echo "::warning::Копия фото не настроена: нужны секреты SUPABASE_S3_ACCESS_KEY_ID, SUPABASE_S3_SECRET_ACCESS_KEY и SUPABASE_HOST"
-            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-
       - name: R2 access
-        if: steps.settings.outputs.ready == 'true'
         env:
-          R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: bash map/r2_env.sh
 
       - name: Tools
-        if: steps.settings.outputs.ready == 'true'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq rclone > /dev/null
-
-      # sync, а не copy: фото, удалённые в приложении, уходят и из копии за неделю.
-      - name: Copy photos
-        if: steps.settings.outputs.ready == 'true'
-        env:
-          RCLONE_CONFIG_SB_TYPE: s3
-          RCLONE_CONFIG_SB_PROVIDER: Other
-          RCLONE_CONFIG_SB_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_ACCESS_KEY_ID }}
-          RCLONE_CONFIG_SB_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET_ACCESS_KEY }}
-          RCLONE_CONFIG_SB_REGION: ${{ vars.SUPABASE_S3_REGION || 'eu-central-1' }}
-          RCLONE_CONFIG_SB_FORCE_PATH_STYLE: "true"
-          SUPABASE_HOST: ${{ secrets.SUPABASE_HOST }}
         run: |
-          export RCLONE_CONFIG_SB_ENDPOINT="https://$SUPABASE_HOST/storage/v1/s3"
-          rclone sync sb:media "r2:$BACKUP_BUCKET/media" --checksum --transfers 16 --checkers 32 \
-            --s3-no-check-bucket --stats 0 --log-level ERROR
-          files=$(rclone lsf -R --files-only "r2:$BACKUP_BUCKET/media" | wc -l)
-          size=$(rclone size "r2:$BACKUP_BUCKET/media" --json | python3 -c "import json,sys; print(round(json.load(sys.stdin)['bytes']/2**20))")
-          echo "Фото: $files файлов, $size МБ"
-          echo "### Копия фото: $files файлов, $size МБ" >> "$GITHUB_STEP_SUMMARY"
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone > /dev/null
+          bash .github/scripts/install_age.sh
+          rclone lsf "r2:$BACKUP_BUCKET" > /dev/null 2>&1 \
+            || { echo "::error::Бакет $BACKUP_BUCKET не открывается: проверьте, что он есть и добавлен в токен R2"; exit 1; }
+          echo "Бакет $BACKUP_BUCKET открывается"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.118.0
+
+      # Имена файлов содержат id людей: вывод CLI не показываем.
+      - name: Copy photos
+        run: |
+          mkdir -p "$RUNNER_TEMP/clean" "$RUNNER_TEMP/photos" && cd "$RUNNER_TEMP/clean"
+          supabase init --force > /dev/null
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" > /dev/null 2> link.err \
+            || { echo "::error::Supabase не пустил к проекту, проверьте секрет SUPABASE_ACCESS_TOKEN: $(grep -v 'new version\|recommend' link.err | head -1 | cut -c1-200)"; exit 1; }
+          expected=$(curl -sS --fail -X POST "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"query\": \"select count(*) as n from storage.objects where bucket_id = 'media'\"}" | jq -r '.[0].n')
+          supabase storage cp -r ss:///media "$RUNNER_TEMP/photos" --linked --experimental -j 8 > /dev/null 2>&1 \
+            || { echo "::error::Фото не скачались из Storage"; exit 1; }
+          files=$(find "$RUNNER_TEMP/photos" -type f | wc -l)
+          [ "$files" -ge "$expected" ] || { echo "::error::Скачалось фото: $files, а в Storage их $expected"; exit 1; }
+          name="dalada-media-$(date -u +%Y%m%d-%H%M).tar.age"
+          tar -C "$RUNNER_TEMP/photos" -cf - . | age -R "$GITHUB_WORKSPACE/.github/backup-recipient.txt" -o "$RUNNER_TEMP/$name"
+          rclone copyto --s3-no-head "$RUNNER_TEMP/$name" "r2:$BACKUP_BUCKET/media/$name"
+          rclone cat "r2:$BACKUP_BUCKET/media/$name" | cmp - "$RUNNER_TEMP/$name" \
+            || { echo "::error::Архив фото в бакете не совпадает с отправленным"; exit 1; }
+          rclone delete "r2:$BACKUP_BUCKET/media" --min-age "${KEEP_DAYS}d"
+          line="Фото: $files файлов, $(du -h "$RUNNER_TEMP/$name" | cut -f1), \`media/$name\`"
+          echo "$line"; echo "### $line" >> "$GITHUB_STEP_SUMMARY"
