@@ -37,7 +37,7 @@ on:
       - ".github/workflows/tiles.yml"
 
 concurrency:
-  group: map-tiles
+  group: map-tiles${{ inputs.app && '-app' || '' }}
   cancel-in-progress: false
 
 env:
