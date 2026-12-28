@@ -252,12 +252,24 @@ jobs:
             --tile_compression=gzip --output=data/region.mbtiles --force
           rm -rf data/sources data/*.osm.pbf
 
-      # Рабочая карта одним файлом: с ней сравниваем новую, её же кладём в архив перед заменой.
+      # Рабочая карта одним файлом — последняя из archive/: её кладёт туда каждая выкладка. Пока архив
+      # пуст, собираем файл из самих тайлов бакета (почти миллион скачиваний, около часа) и кладём
+      # в архив до замены карты.
       - name: Live map
         run: |
-          rclone copy "r2:$R2_BUCKET/tiles" data/live --transfers 96 --checkers 96 --fast-list --stats 60s --stats-one-line
+          latest=$(rclone lsf "r2:$R2_BUCKET/archive" --include "tiles-*.mbtiles" | sort | tail -1)
+          if [ -n "$latest" ]; then
+            echo "Рабочая карта: archive/$latest"
+            rclone copyto "r2:$R2_BUCKET/archive/$latest" data/live.mbtiles
+            exit 0
+          fi
+          rclone copy "r2:$R2_BUCKET/tiles" data/live --transfers 256 --checkers 64 --fast-list --buffer-size 0 \
+            --use-server-modtime --s3-no-head-object --stats 60s --stats-one-line --stats-log-level NOTICE
           python3 map/pack_mbtiles.py data/live data/live.mbtiles
           rm -rf data/live
+          [ "$DRY_RUN" = true ] || bash map/archive.sh data/live.mbtiles
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
 
       - name: Compare with the live map
         run: |
@@ -278,16 +290,7 @@ jobs:
           retention-days: 14
 
       # --s3-no-head: без него старый rclone из Ubuntu получает от R2 501 после каждой отправки
-      # (так же в backup.yml). Размер архива сверяем сами.
-      - name: Archive the live map
-        if: ${{ !inputs.dry_run }}
-        run: |
-          name="tiles-$(date -u +%Y%m%d-%H%M).mbtiles"
-          rclone copyto --s3-no-head data/live.mbtiles "r2:$R2_BUCKET/archive/$name"
-          rclone cat "r2:$R2_BUCKET/archive/$name" | cmp - data/live.mbtiles \
-            || { echo "::error::Архив рабочей карты в бакете не совпадает с отправленным"; exit 1; }
-          printf '\nПрежняя карта: `archive/%s` (вернуть — поле «restore»)\n' "$name" >> "$GITHUB_STEP_SUMMARY"
-
+      # (так же в backup.yml).
       - name: Upload
         if: ${{ !inputs.dry_run }}
         run: |
@@ -301,6 +304,7 @@ jobs:
           grep -iE "^HTTP|content-encoding|content-type" headers.txt
           [ "$code" = 200 ] || { echo "::error::Тайл $tile не открывается: $code"; exit 1; }
           echo "Тайлы: $(find public/tiles -name '*.pbf' | wc -l), $(du -sh public/tiles | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          bash map/archive.sh data/region.mbtiles
 
   # ВРЕМЕННО (до мержа убрать): картинки «было — стало» и карта в приложении из артефакта сборки.
   tmp-pictures:
