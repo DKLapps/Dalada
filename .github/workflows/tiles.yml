@@ -329,6 +329,7 @@ jobs:
           python3 map/tmp/serve.py data/live.mbtiles 8081 & python3 map/tmp/serve.py data/region.mbtiles 8082 & sleep 3
           [ -n "$SPOTS" ] || SPOTS=$(python3 -c "import json; print(json.dumps([dict(name=f's{i}', zoom=12.3, **s) for i, s in enumerate(json.load(open('spots.json'))[:8])]))")
           time node "$RUNNER_TEMP/js/shoot.js" "$SPOTS" "$PWD/shots"
+          python3 map/tmp/keys.py data/live.mbtiles data/region.mbtiles
           curl -s http://127.0.0.1:8081/stats http://127.0.0.1:8082/stats; echo
           python3 map/tmp/emit.py shots
   tmp-app:
