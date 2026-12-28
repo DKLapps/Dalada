@@ -70,7 +70,7 @@ if __name__ == "__main__":
     db.execute("create index if not exists n.t on tiles(zoom_level,tile_column,tile_row)") if False else None
     sql = ("select b.tile_column,b.tile_row,a.tile_data,b.tile_data from n.tiles b left join main.tiles a on a.zoom_level=14 and "
            "a.tile_column=b.tile_column and a.tile_row=b.tile_row where b.zoom_level=14")
-    before, after, gain, lost = Counter(), Counter(), Counter(), Counter()
+    before, after, gain, lost, one = Counter(), Counter(), Counter(), Counter(), {}
     changed = 0
     with Pool() as pool:
         for r in pool.imap_unordered(pair, db.execute(sql), 500):
@@ -82,6 +82,7 @@ if __name__ == "__main__":
             for k, v in a.items(): before[k] += v * m / 1000
             for k, v in b.items(): after[k] += v * m / 1000
             d = m * sum((b.get(k, 0) - a.get(k, 0)) for k in ROADS)
+            if d > 2500: one[x, y] = (d, m * sum(a.get(k, 0) for k in ROADS))
             (gain if d > 0 else lost)[(x // 4, y // 4)] += abs(d)
     print("Изменившиеся тайлы z14:", changed)
     print("| Класс | км было | км стало |\n|---|---|---|")
@@ -95,4 +96,10 @@ if __name__ == "__main__":
         if len(spots) == 25: break
     for s in spots: print("SPOT", s["lat"], s["lon"], s["km"], "км")
     print("Меньше всего стало:", [(round((x + .5) / 4096 * 360 - 180, 3), round(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + .5) / 4096)))), 3), round(d / 1000, 1)) for (x, y), d in Counter({k: lost[k] - gain[k] for k in lost}).most_common(6)])
+    spots = []
+    for (x, y), (d, was) in sorted(one.items(), key=lambda i: -i[1][0] * (1 if i[1][1] > 3000 else 0.5)):
+        lon = (x + .5) / 16384 * 360 - 180; lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + .5) / 16384))))
+        if all(math.hypot(lon - s["lon"], (lat - s["lat"]) * 1.4) > 0.3 for s in spots):
+            spots.append({"lon": round(lon, 5), "lat": round(lat, 5)}); print("ONE", round(lat, 5), round(lon, 5), "было", round(was / 1000, 1), "прибавилось", round(d / 1000, 1))
+        if len(spots) == 8: break
     json.dump(spots, open(out, "w"))
