@@ -341,7 +341,7 @@ jobs:
         with: {path: tools}
       # Сборка 1.0.4 (158), она в App Store.
       - uses: actions/checkout@v5
-        with: {path: app, ref: a50ce3b, fetch-depth: 0}
+        with: {path: app, ref: a50ce3b11542587429da62eff740cdd3313e415b}
       - uses: actions/download-artifact@v4
         with: {name: map-dry-run, path: data, run-id: "${{ inputs.check_run }}", github-token: "${{ github.token }}"}
       - uses: maxim-lobanov/setup-xcode@v1
