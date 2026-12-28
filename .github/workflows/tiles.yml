@@ -308,7 +308,7 @@ jobs:
 
   # ВРЕМЕННО (до мержа убрать): картинки «было — стало» и карта в приложении из артефакта сборки.
   tmp-pictures:
-    if: inputs.check_run && !inputs.app
+    if: inputs.check_run && !inputs.app && inputs.spots == 'x'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions: {actions: read, contents: read}
@@ -385,3 +385,24 @@ jobs:
                       subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "70", "-Z", "1300", f"{t}/x/{a['exportedFileName']}", "--out", f"{t}/shots/{name}.jpg"], stdout=subprocess.DEVNULL)
           PY
           python3 ../../tools/map/tmp/emit.py "$RUNNER_TEMP/shots" plain
+  tmp-native:
+    if: inputs.check_run && !inputs.app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {actions: read, contents: read}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/download-artifact@v4
+        with: {name: map-dry-run, path: data, run-id: "${{ inputs.check_run }}", github-token: "${{ github.token }}"}
+      - env:
+          SPOTS: ${{ inputs.spots }}
+        run: |
+          mkdir -p shots "$RUNNER_TEMP/js" && cp map/tmp/native.js "$RUNNER_TEMP/js/"
+          (cd "$RUNNER_TEMP/js" && npm init -y > /dev/null && npm i @maplibre/maplibre-gl-native sharp 2>&1 | tail -5; npm ls)
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb libopengl0 libglx0 libegl1 libgl1-mesa-dri libcurl4t64 libuv1t64 libjpeg-turbo8 libpng16-16t64 libwebp7 libicu74 > /dev/null
+          ldd "$RUNNER_TEMP"/js/node_modules/@maplibre/maplibre-gl-native/lib/node-*/mbgl.node | grep "not found" || true
+          python3 map/tmp/serve.py data/region.mbtiles 8082 & sleep 3
+          xvfb-run -a node "$RUNNER_TEMP/js/native.js" "$SPOTS" "$PWD/shots"
+          python3 map/tmp/emit.py shots plain
