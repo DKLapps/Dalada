@@ -25,9 +25,6 @@ on:
         description: "Вернуть прежнюю карту: имя файла из archive/ (вместо сборки новой)"
         type: string
         default: ""
-      check_run: {type: string, default: "", description: "tmp"}
-      spots: {type: string, default: "", description: "tmp"}
-      app: {type: boolean, default: false, description: "tmp"}
   schedule:
     - cron: "23 2 3 * *"
   push:
@@ -37,7 +34,7 @@ on:
       - ".github/workflows/tiles.yml"
 
 concurrency:
-  group: map-tiles${{ inputs.app && '-app' || '' }}
+  group: map-tiles
   cancel-in-progress: false
 
 env:
@@ -177,7 +174,7 @@ jobs:
     name: Region tiles
     needs: assets
     # Без !cancelled() пропущенные рельеф и стили (они выше по цепочке) пропустили бы и эту задачу.
-    if: ${{ !inputs.check_run && !cancelled() && needs.assets.result != 'failure' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.tiles)) }}
+    if: ${{ !cancelled() && needs.assets.result != 'failure' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.tiles)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
@@ -305,83 +302,3 @@ jobs:
           [ "$code" = 200 ] || { echo "::error::Тайл $tile не открывается: $code"; exit 1; }
           echo "Тайлы: $(find public/tiles -name '*.pbf' | wc -l), $(du -sh public/tiles | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
           bash map/archive.sh data/region.mbtiles
-
-  # ВРЕМЕННО (до мержа убрать): картинки «было — стало» и карта в приложении из артефакта сборки.
-  tmp-pictures:
-    if: inputs.check_run && !inputs.app
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    permissions: {actions: read, contents: read}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
-        with: {name: map-dry-run, path: data, run-id: "${{ inputs.check_run }}", github-token: "${{ github.token }}"}
-      - name: Roads
-        if: ${{ !inputs.spots }}
-        run: ls -la data && time python3 map/tmp/find_roads.py data/live.mbtiles data/region.mbtiles spots.json
-      - name: Pictures
-        env:
-          SPOTS: ${{ inputs.spots }}
-        run: |
-          mkdir -p shots "$RUNNER_TEMP/js" && cp map/tmp/shoot.js "$RUNNER_TEMP/js/"
-          (cd "$RUNNER_TEMP/js" && npm init -y > /dev/null && npm i --silent maplibre-gl@4.7.1 puppeteer-core@24 > /dev/null)
-          sudo apt-get install -y -qq python3-pil fonts-dejavu-core > /dev/null
-          python3 map/tmp/serve.py data/live.mbtiles 8081 & python3 map/tmp/serve.py data/region.mbtiles 8082 & sleep 3
-          [ -n "$SPOTS" ] || SPOTS=$(python3 -c "import json; print(json.dumps([dict(name=f's{i}', zoom=14.35, **s) for i, s in enumerate(json.load(open('spots.json'))[:8])]))")
-          time node "$RUNNER_TEMP/js/shoot.js" "$SPOTS" "$PWD/shots"
-          curl -s http://127.0.0.1:8081/stats http://127.0.0.1:8082/stats; echo
-          python3 map/tmp/emit.py shots
-  tmp-app:
-    if: inputs.check_run && inputs.app
-    runs-on: xcode-27
-    timeout-minutes: 90
-    permissions: {actions: read, contents: read}
-    steps:
-      - uses: actions/checkout@v5
-        with: {path: tools}
-      # Сборка 1.0.4 (158), она в App Store.
-      - uses: actions/checkout@v5
-        with: {path: app, ref: a50ce3b, fetch-depth: 0}
-      - uses: actions/download-artifact@v4
-        with: {name: map-dry-run, path: data, run-id: "${{ inputs.check_run }}", github-token: "${{ github.token }}"}
-      - uses: maxim-lobanov/setup-xcode@v1
-        with: {xcode-version: "27.0"}
-      - name: Build and shoot
-        env:
-          TEST_RUNNER_MAP_SPOTS: ${{ inputs.spots }}
-        run: |
-          (cd tools && exec python3 map/tmp/serve.py ../data/region.mbtiles 8080) & 
-          sed -i '' 's#https://pub-06c03b3c9f2e4de7b1a196206e04c258.r2.dev#http://127.0.0.1:8080#' app/ios/Packages/DaladaKit/Sources/DaladaCore/AppConfig.swift
-          grep -n 'defaultMapBaseURL = ' app/ios/Packages/DaladaKit/Sources/DaladaCore/AppConfig.swift
-          cp tools/map/tmp/AppMapTests.swift app/ios/DaladaScreenshots/ScreenshotTests.swift
-          cd app/ios
-          brew install xcodegen > /dev/null 2>&1
-          printf 'SUPABASE_HOST =\nSUPABASE_KEY =\n' > Config/Secrets.xcconfig
-          xcodegen generate
-          UDID=$(xcrun simctl list devices available --json | python3 -c '
-          import json, sys
-          for runtime, items in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
-              for d in items:
-                  if ".iOS-" in runtime and d["name"].startswith("iPhone"):
-                      print(d["udid"]); sys.exit()
-          ')
-          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
-          xcodebuild build-for-testing -project Dalada.xcodeproj -scheme Dalada -destination "id=$UDID" -derivedDataPath build -quiet \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= 2>&1 | grep -v warning | tail -30
-          xcrun simctl privacy "$UDID" grant location app.dalada.ios || true
-          result=0
-          xcodebuild test-without-building -project Dalada.xcodeproj -scheme Dalada -only-testing:DaladaScreenshots -destination "id=$UDID" \
-            -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/r.xcresult" 2>&1 | grep -E "Test Case|error|passed|failed" | tail -20
-          curl -s http://127.0.0.1:8080/stats; echo
-          mkdir -p "$RUNNER_TEMP/x" "$RUNNER_TEMP/shots"
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/r.xcresult" --output-path "$RUNNER_TEMP/x"
-          python3 - <<'PY'
-          import json, os, subprocess
-          t = os.environ["RUNNER_TEMP"]
-          for test in json.load(open(f"{t}/x/manifest.json")):
-              for a in test["attachments"]:
-                  name = a.get("suggestedHumanReadableName", a["exportedFileName"]).split("_")[0]
-                  if name.startswith("app-"):
-                      subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "70", "-Z", "1300", f"{t}/x/{a['exportedFileName']}", "--out", f"{t}/shots/{name}.jpg"], stdout=subprocess.DEVNULL)
-          PY
-          python3 ../../tools/map/tmp/emit.py "$RUNNER_TEMP/shots" plain
