@@ -66,7 +66,7 @@ def pair(row):
 
 if __name__ == "__main__":
     live, new, out = sys.argv[1:]
-    db = sqlite3.connect(live); db.execute("attach ? as n", (new,))
+    db = sqlite3.connect(live, check_same_thread=False); db.execute("attach ? as n", (new,))
     db.execute("create index if not exists n.t on tiles(zoom_level,tile_column,tile_row)") if False else None
     sql = ("select b.tile_column,b.tile_row,a.tile_data,b.tile_data from n.tiles b left join main.tiles a on a.zoom_level=14 and "
            "a.tile_column=b.tile_column and a.tile_row=b.tile_row where b.zoom_level=14")
