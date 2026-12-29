@@ -1,10 +1,10 @@
 ---
-status: ready
+status: done
 type: content
 priority: 2
 size: s
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-29
 ---
 # Политика конфиденциальности: убрать OpenFreeMap
 
@@ -14,3 +14,7 @@ Cloudflare R2 (`map/config.json`). Cloudflare в политике уже ест�
 Готово, когда:
 - проверено, что ни приложение, ни сайт не обращаются к OpenFreeMap, в том числе запасным путём;
 - строка убрана на трёх языках в `docs/public/privacy-policy.html`, дата обновления новая.
+
+Итог: при проверке нашлось, что страницы мест, поездок и уловов на сайте (`docs/public/s/share.js`) берут карту у
+OpenFreeMap, приложение — нет. Поэтому строка не убрана, а уточнена. Переход страниц на свою карту —
+задача [2026-12-28-share-pages-own-map](../../backlog/2026-12-28-share-pages-own-map.md).
