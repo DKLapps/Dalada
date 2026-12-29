@@ -1,10 +1,11 @@
 ---
-status: ready
+status: done
 type: content
 priority: 3
 size: s
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-29
+pr: 107
 ---
 # «17 районов» карты без сети: их 24
 
