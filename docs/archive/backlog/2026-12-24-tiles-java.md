@@ -1,10 +1,11 @@
 ---
-status: ready
+status: done
 type: bug
 priority: 2
 size: s
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-28
+pr: 106
 ---
 # Map tiles падает: Planetiler требует Java 25
 
