@@ -44,8 +44,261 @@ env:
   RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
 
 jobs:
-  live:
+  # Рельеф — раньше стилей: стиль ссылается на эти тайлы.
+  relief:
+    name: Relief and contours
+    if: github.event_name == 'workflow_dispatch' && inputs.relief && !inputs.dry_run
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v5
-      - run: python3 map/tmp/live.py
+
+      - name: R2 access
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash map/r2_env.sh
+
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone gdal-bin python3-gdal python3-numpy python3-pil tippecanoe > /dev/null
+          gdalinfo --version && tippecanoe --version 2>&1 | head -1
+
+      # Горные районы по одному (relief.areas в map/config.json): листы района → горизонтали и тайлы
+      # высот → листы удаляем. Высоты всей страны разом не помещаются на диск сборщика.
+      # Горизонтали: через 100 м — по высотам, усреднённым до ~90 м (масштабы 11–12), через 20 м — по
+      # исходным ~30 м (13-й; крупнее MapLibre растягивает). Короткие замкнутые линии (бугорки, шум
+      # высот) отбрасываем; idx = 1 — у горизонталей, кратных 100 м (толще и с подписью).
+      - name: Contours and terrain by area
+        run: |
+          mkdir -p data/contours
+          i=0
+          while read -r west south east north; do
+            i=$((i + 1))
+            echo "::group::Район $i: $west $south $east $north"
+            rm -rf data/dem && python3 map/relief.py download data/dem "$west" "$south" "$east" "$north"
+            gdalbuildvrt -q data/dem.vrt data/dem/*.tif
+            gdalbuildvrt -q -te "$west" "$south" "$east" "$north" data/area.vrt data/dem/*.tif
+            gdal_contour -q -a ele -i 20 -f FlatGeobuf data/area.vrt data/c20.fgb
+            gdalwarp -q -r average -tr 0.000833333333 0.000833333333 data/area.vrt data/dem90.tif
+            gdal_contour -q -a ele -i 100 -f FlatGeobuf data/dem90.tif data/c100.fgb
+            ogr2ogr -f FlatGeobuf "data/contours/m20_$i.fgb" data/c20.fgb -dialect sqlite -sql \
+              "SELECT geometry, CAST(ele AS INTEGER) AS ele, CAST(ele AS INTEGER) % 100 = 0 AS idx FROM contour WHERE ST_Length(geometry) > 0.003"
+            ogr2ogr -f FlatGeobuf "data/contours/m100_$i.fgb" data/c100.fgb -dialect sqlite -sql \
+              "SELECT geometry, CAST(ele AS INTEGER) AS ele, 1 AS idx FROM contour WHERE ST_Length(geometry) > 0.006"
+            rm -f data/c20.fgb data/c100.fgb data/dem90.tif
+            python3 map/relief.py terrain data/dem.vrt public/relief "$west" "$south" "$east" "$north"
+            df -h . | tail -1
+            echo "::endgroup::"
+          done < <(python3 map/relief.py areas)
+          rm -rf data/dem
+          ls -la data/contours
+          read z0 z1 < <(python3 -c "import json; r = json.load(open('map/config.json'))['relief']['contour_zooms']; print(r[0], r[1])")
+          # -T: из FlatGeobuf tippecanoe читает целые как строки — просим числа.
+          tippecanoe -q -f -o data/contours-low.mbtiles -l contour -T ele:int -T idx:int -Z"$z0" -z"$((z1 - 1))" data/contours/m100_*.fgb
+          tippecanoe -q -f -o data/contours-high.mbtiles -l contour -T ele:int -T idx:int -Z"$z1" -z"$z1" data/contours/m20_*.fgb
+          tile-join -q -f -o data/contours.mbtiles data/contours-low.mbtiles data/contours-high.mbtiles
+          python3 map/dump_mbtiles.py data/contours.mbtiles public/contours
+
+      - name: Upload
+        run: |
+          base=$(python3 -c "import json; print(json.load(open('map/config.json'))['public_base'])")
+          rclone copy public/contours "r2:$R2_BUCKET/contours" --checksum --transfers 96 --checkers 96 --fast-list \
+            --header-upload "Content-Encoding: gzip" --header-upload "Content-Type: application/x-protobuf" \
+            --header-upload "Cache-Control: public, max-age=604800" --stats 60s --stats-one-line
+          rclone copy public/relief "r2:$R2_BUCKET/relief" --checksum --transfers 96 --checkers 96 --fast-list \
+            --header-upload "Content-Type: image/png" \
+            --header-upload "Cache-Control: public, max-age=604800" --stats 60s --stats-one-line
+          for path in "contours/$(cd public/contours && ls -d 13/*/* | head -1)" "relief/$(cd public/relief && ls -d 12/*/* | head -1)"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -H "Accept-Encoding: gzip" "$base/$path")
+            echo "$base/$path → $code"
+            [ "$code" = 200 ] || exit 1
+          done
+          {
+            echo "Горизонтали: $(find public/contours -name '*.pbf' | wc -l) тайлов, $(du -sh public/contours | cut -f1)"
+            echo "Высоты: $(find public/relief -name '*.png' | wc -l) тайлов, $(du -sh public/relief | cut -f1)"
+            echo
+            python3 map/region_sizes.py public/relief public/contours
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 map/region_sizes.py public/relief public/contours
+
+  assets:
+    name: Styles, fonts and sprites
+    needs: relief
+    # Рельеф пересобирается не всегда: стили выкладываем, если он пропущен или собрался.
+    if: ${{ !cancelled() && needs.relief.result != 'failure' && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: R2 access
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash map/r2_env.sh
+
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rclone > /dev/null
+
+      - name: Build styles
+        run: python3 map/build_style.py public
+
+      # Шрифты Noto Sans для подписей (OFL) — из maplibre/demotiles.
+      - name: Fonts
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/maplibre/demotiles "$RUNNER_TEMP/demotiles"
+          git -C "$RUNNER_TEMP/demotiles" sparse-checkout set font
+          mkdir -p public/fonts
+          for font in "Noto Sans Regular" "Noto Sans Bold" "Noto Sans Italic"; do
+            cp -r "$RUNNER_TEMP/demotiles/font/$font" public/fonts/
+          done
+
+      - name: Upload
+        run: |
+          base=$(python3 -c "import json; print(json.load(open('map/config.json'))['public_base'])")
+          rclone copy public/fonts "r2:$R2_BUCKET/fonts" --checksum --transfers 32 \
+            --header-upload "Cache-Control: public, max-age=604800" --header-upload "Content-Type: application/x-protobuf"
+          rclone copy public/sprites "r2:$R2_BUCKET/sprites" --checksum \
+            --header-upload "Cache-Control: public, max-age=604800"
+          rclone copy public/styles "r2:$R2_BUCKET/styles" --checksum \
+            --header-upload "Cache-Control: public, max-age=300" --header-upload "Content-Type: application/json"
+          for path in styles/liberty.ru.json "fonts/Noto%20Sans%20Regular/1024-1279.pbf" sprites/v1/ofm@2x.png; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$base/$path")
+            echo "$base/$path → $code"
+            [ "$code" = 200 ] || { echo "::error::Файл не открывается по публичному адресу — включён ли Public Development URL у бакета?"; exit 1; }
+          done
+
+  tiles:
+    name: Region tiles
+    needs: assets
+    # Без !cancelled() пропущенные рельеф и стили (они выше по цепочке) пропустили бы и эту задачу.
+    if: ${{ !cancelled() && needs.assets.result != 'failure' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.tiles)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      # Версия закреплена: «latest» однажды потребовал новую Java, и ежемесячная сборка упала.
+      # Поднимая версию, проверь Java (java-version ниже) и запусти сборку с «dry_run».
+      # Имя не с PLANETILER_: такие переменные он читает как свои настройки.
+      MAP_BUILDER_VERSION: "0.12.0"
+      MAP_BUILDER_SHA256: ac28bc89eeca0067519fcb98996a6b4ed662e1c0cd3afdb2952e7174c19f6352
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Test the map check
+        run: python3 map/test_check_tiles.py
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: R2 access
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash map/r2_env.sh
+
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone osmium-tool > /dev/null
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/planetiler.jar" \
+            "https://github.com/onthegomap/planetiler/releases/download/v$MAP_BUILDER_VERSION/planetiler.jar"
+          echo "$MAP_BUILDER_SHA256  $RUNNER_TEMP/planetiler.jar" | sha256sum -c -
+          mkdir -p data
+
+      - name: Previous map from the archive
+        if: inputs.restore
+        env:
+          NAME: ${{ inputs.restore }}
+        run: rclone copyto "r2:$R2_BUCKET/archive/$NAME" data/region.mbtiles
+
+      # Казахстан и Кыргызстан (у границы, к югу от Алматы) — выгрузки Geofabrik, обрезанные по региону.
+      - name: OpenStreetMap extract
+        if: ${{ !inputs.restore }}
+        run: |
+          # Ссылка «-latest» на Geofabrik с адресов GitHub Actions уводит в бесконечные перенаправления
+          # (301 на тот же адрес со слешем) — берём выгрузку за последние дни по дате в имени файла.
+          fetch() {
+            local base="https://download.geofabrik.de/asia/$2"
+            for days in 1 2 3 4; do
+              local day=$(date -u -d "-$days day" +%y%m%d)
+              if curl -sSfL --retry 2 --max-redirs 3 -o "data/$1.osm.pbf" "$base-$day.osm.pbf"; then
+                echo "$2: выгрузка $day"
+                ls -la "data/$1.osm.pbf"
+                return 0
+              fi
+            done
+            curl -sSfL --retry 2 --max-redirs 3 -o "data/$1.osm.pbf" "$base-latest.osm.pbf"
+          }
+          fetch kz kazakhstan
+          fetch kg kyrgyzstan
+          bounds=$(python3 -c "import json; print(','.join(map(str, json.load(open('map/config.json'))['bounds'])))")
+          osmium merge data/kz.osm.pbf data/kg.osm.pbf -o data/merged.osm.pbf
+          osmium extract --bbox "$bounds" --strategy smart data/merged.osm.pbf -o data/region.osm.pbf
+          osmium fileinfo -e data/region.osm.pbf | grep -E "Number of (nodes|ways|relations)|Timestamp"
+          echo "BOUNDS=$bounds" >> "$GITHUB_ENV"
+
+      - name: Planetiler
+        if: ${{ !inputs.restore }}
+        run: |
+          java -Xmx10g -jar "$RUNNER_TEMP/planetiler.jar" \
+            --osm_path=data/region.osm.pbf --download --download_dir=data/sources \
+            --bounds="$BOUNDS" --maxzoom=14 --languages=ru,kk,en \
+            --tile_compression=gzip --output=data/region.mbtiles --force
+          rm -rf data/sources data/*.osm.pbf
+
+      # Рабочая карта одним файлом — последняя из archive/: её кладёт туда каждая выкладка. Пока архив
+      # пуст, собираем файл из самих тайлов бакета (почти миллион скачиваний, около часа) и кладём
+      # в архив до замены карты.
+      - name: Live map
+        run: |
+          latest=$(rclone lsf "r2:$R2_BUCKET/archive" --include "tiles-*.mbtiles" | sort | tail -1)
+          if [ -n "$latest" ]; then
+            echo "Рабочая карта: archive/$latest"
+            rclone copyto "r2:$R2_BUCKET/archive/$latest" data/live.mbtiles
+            exit 0
+          fi
+          rclone copy "r2:$R2_BUCKET/tiles" data/live --transfers 256 --checkers 64 --fast-list --buffer-size 0 \
+            --use-server-modtime --s3-no-head-object --stats 60s --stats-one-line --stats-log-level NOTICE
+          python3 map/pack_mbtiles.py data/live data/live.mbtiles
+          rm -rf data/live
+          [ "$DRY_RUN" = true ] || bash map/archive.sh data/live.mbtiles
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+
+      - name: Compare with the live map
+        run: |
+          # Без «| tee»: у шага нет pipefail, и отказ проверки потерялся бы.
+          result=0
+          python3 map/check_tiles.py data/live.mbtiles data/region.mbtiles > check.md || result=$?
+          cat check.md | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $result
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.dry_run
+        with:
+          name: map-dry-run
+          path: |
+            data/live.mbtiles
+            data/region.mbtiles
+          compression-level: 0
+          retention-days: 14
+
+      # --s3-no-head: без него старый rclone из Ubuntu получает от R2 501 после каждой отправки
+      # (так же в backup.yml).
+      - name: Upload
+        if: ${{ !inputs.dry_run }}
+        run: |
+          python3 map/dump_mbtiles.py data/region.mbtiles public/tiles
+          base=$(python3 -c "import json; print(json.load(open('map/config.json'))['public_base'])")
+          rclone copy public/tiles "r2:$R2_BUCKET/tiles" --checksum --s3-no-head --transfers 96 --checkers 96 --fast-list \
+            --header-upload "Content-Encoding: gzip" --header-upload "Content-Type: application/x-protobuf" \
+            --header-upload "Cache-Control: public, max-age=86400" --stats 60s --stats-one-line
+          tile=$(cd public/tiles && ls -d 10/*/* | head -1)
+          code=$(curl -sS -D headers.txt -o /dev/null -w "%{http_code}" "$base/tiles/$tile")
+          grep -iE "^HTTP|content-encoding|content-type" headers.txt
+          [ "$code" = 200 ] || { echo "::error::Тайл $tile не открывается: $code"; exit 1; }
+          echo "Тайлы: $(find public/tiles -name '*.pbf' | wc -l), $(du -sh public/tiles | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          bash map/archive.sh data/region.mbtiles
