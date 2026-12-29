@@ -5,6 +5,7 @@ priority: 2
 size: s
 created: 2026-12-24
 updated: 2026-12-29
+pr: 107
 ---
 # Политика конфиденциальности: убрать OpenFreeMap
 
