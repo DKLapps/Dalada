@@ -60,7 +60,8 @@ description: Изменить схему базы Dalada (миграция Supab
 ## После мержа
 
 - Примени миграцию к рабочей базе: выполни SQL файла как есть, одной транзакцией.
-- Запиши её в историю под номером файла: `supabase migration repair --status applied <14 цифр>`. Не через
+- Запиши её в историю под номером файла: `supabase migration repair --status applied <14 цифр>`
+  (нет CLI — строкой в `supabase_migrations.schema_migrations`: `version`, `name`, `statements`). Не через
   `apply_migration` из Supabase MCP: он ставит номер по сегодняшней дате, и история расходится с папкой.
 - Проверь результат запросом к базе. Workflow **Push check** печатает три последних номера: миграция с
   сегодняшним номером в них не видна, потому что имена ушли вперёд календаря.
