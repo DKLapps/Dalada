@@ -109,7 +109,7 @@ iOS собирается только на Mac (Xcode 27 — iOS 27 SDK, мин�
 `Secrets.example.xcconfig`. Service role key — никогда в приложении и в репозитории.
 
 <!-- designkit:agents:start -->
-<!-- From DesignKit 9.32.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
+<!-- From DesignKit 9.33.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
 
 ## DesignKit for an app's agent
 
@@ -372,7 +372,8 @@ dropped), `kind` (design | plan), `created`, `updated`, `approved` (дата о�
   спрашиваешь о росте счёта (Neon, Vercel, Cloudflare, Anthropic API), оцени, на сколько он вырастет.
   На чтение «да» не нужно (SES-5).
 - Миграцию, которая только добавляет (таблица, необязательная колонка, индекс, новая функция), мержи
-  без вопроса. Удаляет или меняет данные либо то, что в базе уже есть, — «да» до мержа (SES-5).
+  без вопроса. Удаляет или меняет данные либо то, что в базе уже есть, — «да» до мержа. Если
+  `CLAUDE.md` проекта велит запускать миграции руками до мержа (Baja.kz), «да» нужно на любую (SES-5).
 - App Store: на проверку и в выпуск — только после «да» на эту версию и сборку (REL-8).
 
 #### Объём и проверки
@@ -414,7 +415,7 @@ dropped), `kind` (design | plan), `created`, `updated`, `approved` (дата о�
 - Интерфейс приложений — только из DesignKit; чего нет — PR в DesignKit, в приложении тонкий
   переходник (DES-1). Только токены, без сырых значений (DES-2). Версию DesignKit поднимает его
   workflow (срочно — запусти его вручную), блок `designkit:agents` руками не правят (DES-3, DES-4).
-- Сайты — на shadcn/ui, цвета только токенами темы (DES-7).
+- Сайты — на shadcn/ui; цвета только токенами темы в Warehouse и в админке Baja.kz (DES-7).
 - Каждая строка интерфейса приложения — ключ каталога строк на всех языках проекта (DES-8). Тексты
   интерфейса и магазина — коротко и без длинных тире (DES-9).
 
