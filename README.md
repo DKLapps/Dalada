@@ -34,15 +34,15 @@
 
 ## Документы
 
-- [`docs/product-brief.md`](docs/product-brief.md) — бриф продукта, принятые решения, дизайн-система
+- [`docs/product-brief.md`](docs/product-brief.md) — бриф продукта: видение и принятые решения
 - [`docs/market-analysis.md`](docs/market-analysis.md) — рынок, конкуренты, сегменты, риски, монетизация
 - [`docs/product-plan.md`](docs/product-plan.md) — план продукта: принципы, навигация, модель данных, релизы
 - `docs/domains/` — вкладки и сквозные темы, как есть: [главная, профиль, друзья](docs/domains/profile.md), [карта и поездки](docs/domains/map.md), [места и отчёты](docs/domains/places.md), [лайфхаки](docs/domains/lifehacks.md), [сквозное](docs/domains/cross-cutting.md)
 - [`docs/architecture.md`](docs/architecture.md) — архитектура и стек, как есть: iOS, бэкенд на Supabase, карты, инфраструктура
 - [`docs/archive/plans/beta-milestones.md`](docs/archive/plans/beta-milestones.md) — бета: вехи M0–M34 и их спецификации, настройка окружения, TestFlight
-- [`docs/release.md`](docs/release.md) — релиз 1.0 и **текущее состояние**: что после выхода, выпуск обновлений, решения, страница App Store и скриншоты
-- [`docs/promotion.md`](docs/promotion.md) — продвижение на год: воронка, каналы, календарь по сезонам, бюджет, метрики без слежки, первые 30 дней; готовые тексты — [`promotion-texts.md`](docs/promotion-texts.md)
-- [`docs/content.md`](docs/content.md) — наполнение мест: аудит, процесс, очередь и журнал волн, метрики
+- [`docs/release.md`](docs/release.md) — выпуск и **текущее состояние**: какая версия в App Store, выпуск обновлений, страница App Store и скриншоты
+- [`docs/promotion.md`](docs/promotion.md) — продвижение на год: воронка, каналы, календарь по сезонам, бюджет, метрики без слежки; готовые тексты — [`promotion-texts.md`](docs/promotion-texts.md)
+- [`docs/content.md`](docs/content.md) — наполнение мест: источники, процесс, очередь, метрики
 - [`docs/kk-proofreading.md`](docs/kk-proofreading.md) — что на казахском ещё ждёт вычитки носителем
 - [`docs/naming.md`](docs/naming.md) — название: выбор Dalada и оставшиеся проверки
 
@@ -54,10 +54,10 @@
 - [`appstore/`](appstore) — тексты App Store и TestFlight, скрипты App Store Connect API, рамки скриншотов
 - [`docs/public/`](docs/public) — сайт на GitHub Pages: главная, политика, условия, поддержка, страницы «Поделиться»
 - [`.github/workflows/`](.github/workflows) — CI, сборки, выпуск, карта, сайт, бэкапы ([список](docs/architecture-infra.md#cicd))
-- Как собрать и проверить — в [`docs/archive/plans/beta-milestones.md`](docs/archive/plans/beta-milestones.md#настройка-окружения-сделано) и [`CLAUDE.md`](CLAUDE.md)
+- Как собрать и проверить — в [`CLAUDE.md`](CLAUDE.md), «Проверки», и в [`docs/testflight.md`](docs/testflight.md)
 
 ## Дизайн-система
 
 UI строится на [DesignKit](https://github.com/DKLapps/DesignKit) — SwiftUI-дизайн-системе,
-вынесенной из приложения Tenra (iOS 26+, Liquid Glass, шрифт Inter). Заметки о том, что из неё
-переиспользуем и что придётся добавить, — в [брифе](docs/product-brief.md#дизайн-система-designkit).
+вынесенной из приложения Tenra (iOS 26+, Liquid Glass, шрифт Inter). Что из неё чем рисуем и что своё у
+Dalada — в [`docs/domains/design.md`](docs/domains/design.md).

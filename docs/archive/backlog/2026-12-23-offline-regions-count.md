@@ -16,4 +16,4 @@ pr: 107
 - на `docs/public/press.html` (RU, KK, EN) и в неопубликованных текстах `docs/promotion-texts.md` — 24 района.
 
 Заметки: слияние `press.html` сразу обновляет сайт. В тех же постах «около 1 400 мест», сейчас их больше
-([release.md](../release.md#где-мы-сейчас)).
+([release.md](../../release.md#где-мы-сейчас)).

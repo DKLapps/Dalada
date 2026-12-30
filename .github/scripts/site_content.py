@@ -15,6 +15,7 @@ import html
 import math
 import json
 import re
+import time
 import urllib.request
 
 LANGS = ("ru", "kk", "en")
@@ -141,10 +142,31 @@ STYLE = """    :root { --text: #1d1d1f; --muted: #6e6e73; --body: #333; --bg: #f
 
 # --- Данные ---------------------------------------------------------------------------------------
 
+# Паузы между попытками, секунды: один сбой ответа не должен оставить сайт без страниц.
+RETRY_PAUSES = (5, 20)
+
+
+def load(request):
+    """JSON из ответа на запрос. Не вышло — ещё две попытки с паузой, потом ошибка."""
+    for pause in (*RETRY_PAUSES, None):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.load(response)
+        except Exception as error:  # noqa: BLE001 — причина любая, повторяем одинаково
+            if pause is None:
+                raise
+            print("Запрос к базе не удался (" + reason(error) + "), повтор через " + str(pause) + " с")
+            time.sleep(pause)
+
+
+def reason(error):
+    """Тип ошибки и код ответа. Текст ошибки не печатаем: в нём бывает адрес, а журнал публичный."""
+    return " ".join([type(error).__name__, str(getattr(error, "code", ""))]).strip()
+
+
 def get(url, key, path):
-    request = urllib.request.Request(url + "/rest/v1/" + path, headers={"apikey": key, "Authorization": "Bearer " + key})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    return load(urllib.request.Request(
+        url + "/rest/v1/" + path, headers={"apikey": key, "Authorization": "Bearer " + key}))
 
 
 def fetch_articles(url, key):
