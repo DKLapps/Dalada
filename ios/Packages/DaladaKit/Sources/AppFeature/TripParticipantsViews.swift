@@ -176,7 +176,7 @@ struct TripParticipantsSection: View {
         } message: {
             Text("trip.participants.leaveConfirm")
         }
-        .failureBanner($actionError)
+        .failureBanner(detail: $actionError)
     }
 
     /// Себя-ждущего показываем приглашением, а не строкой списка.

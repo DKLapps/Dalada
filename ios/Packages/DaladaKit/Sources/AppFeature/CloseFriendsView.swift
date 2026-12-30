@@ -65,7 +65,7 @@ struct CloseFriendsView: View {
         .animation(AppAnimation.smooth, value: isLoaded)
         .navigationTitle("closeFriends.title")
         .task { await load() }
-        .failureBanner($errorText)
+        .failureBanner(detail: $errorText)
     }
 
     private func load() async {

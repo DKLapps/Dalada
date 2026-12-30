@@ -53,7 +53,7 @@ struct OwnCatchActions: ViewModifier {
                     Task { await delete() }
                 }
             }
-            .failureBanner($errorText)
+            .failureBanner(detail: $errorText)
     }
 
     private var editButton: some View {

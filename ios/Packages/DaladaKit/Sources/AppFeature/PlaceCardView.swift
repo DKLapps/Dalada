@@ -214,7 +214,7 @@ struct PlaceCardView: View {
         } message: { _ in
             Text("report.delete.message")
         }
-        .failureBanner($ownActionError)
+        .failureBanner(detail: $ownActionError)
         .sheet(isPresented: $showsEdit) {
             PlaceEditView(placeID: placeID, environment: environment) {
                 Task { await load() }

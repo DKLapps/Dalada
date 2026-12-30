@@ -128,7 +128,7 @@ struct CommentsView: View {
         .safeAreaBar(edge: .bottom) {
             composer
         }
-        .failureBanner("comments.deleteFailed", $deleteError)
+        .failureBanner("comments.deleteFailed", detail: $deleteError)
     }
 
     /// Поле комментария из DesignKit: стекло над списком, кнопка отправки внутри. Гостю — то же

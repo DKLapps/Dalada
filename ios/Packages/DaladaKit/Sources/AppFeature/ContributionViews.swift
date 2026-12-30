@@ -221,7 +221,7 @@ struct SuggestionReviewView: View {
         .sheet(item: $openedPlace) { selection in
             PlaceCardView(placeID: selection.id, environment: environment)
         }
-        .failureBanner($errorText)
+        .failureBanner(detail: $errorText)
     }
 
     @ViewBuilder

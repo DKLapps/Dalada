@@ -817,7 +817,7 @@ struct TripDetailView: View {
                 }
             }
         }
-        .failureBanner("trip.visibility.failed", $visibilityError)
+        .failureBanner("trip.visibility.failed", detail: $visibilityError)
         .navigationDestination(isPresented: $showsPrivacyZones) {
             PrivacyZonesView(environment: environment)
         }
@@ -844,7 +844,7 @@ struct TripDetailView: View {
         } message: {
             Text("trip.delete.message")
         }
-        .failureBanner($ownActionError)
+        .failureBanner(detail: $ownActionError)
         .sheet(item: $selectedPlace) { selection in
             PlaceCardView(placeID: selection.id, environment: environment)
         }

@@ -4,11 +4,11 @@ import Testing
 
 @Suite("ElevationTrack")
 struct ElevationTrackTests {
-    /// Точки через 20 м к северу; высота — по номеру точки.
-    private func points(_ count: Int, altitude: (Int) -> Double?) -> [ExportedTrackPoint] {
+    /// Точки через `step` метров к северу; высота — по номеру точки.
+    private func points(_ count: Int, step: Double = 20, altitude: (Int) -> Double?) -> [ExportedTrackPoint] {
         let start = GeoPoint(latitude: 43.1, longitude: 77.0)
         return (0..<count).map { index in
-            let place = start.destination(distanceM: Double(index) * 20, bearingDegrees: 0)
+            let place = start.destination(distanceM: Double(index) * step, bearingDegrees: 0)
             return ExportedTrackPoint(longitude: place.longitude, latitude: place.latitude, altitude: altitude(index))
         }
     }
@@ -25,8 +25,8 @@ struct ElevationTrackTests {
     }
 
     @Test func noiseIsSmoothed() throws {
-        // Подъём на 100 м с «пилой» ±10 м.
-        let track = try #require(ElevationTrack(points: points(101) { 1500 + Double($0) + ($0.isMultiple(of: 2) ? 10 : -10) }))
+        // Подъём на 100 м с «пилой» ±10 м. Через 19 м, а не 20: край окна сглаживания (60 м) между точками.
+        let track = try #require(ElevationTrack(points: points(101, step: 19) { 1500 + Double($0) + ($0.isMultiple(of: 2) ? 10 : -10) }))
         let steps = zip(track.samples, track.samples.dropFirst()).map { abs($1.altitudeM - $0.altitudeM) }
         #expect((steps.max() ?? 100) < 5)
     }

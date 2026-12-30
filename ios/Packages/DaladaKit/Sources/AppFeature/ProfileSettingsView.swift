@@ -159,7 +159,7 @@ struct ProfileSettingsView: View {
         } message: {
             Text("account.delete.message")
         }
-        .failureBanner("account.delete.failed", $deleteError)
+        .failureBanner("account.delete.failed", detail: $deleteError)
     }
 
     // MARK: - Секции

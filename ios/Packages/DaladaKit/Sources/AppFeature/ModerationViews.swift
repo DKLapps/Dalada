@@ -51,7 +51,7 @@ struct ModerationMenu: View {
                     Task { await block() }
                 }
             }
-            .failureBanner("moderation.block.failed", $blockError)
+            .failureBanner("moderation.block.failed", detail: $blockError)
         }
     }
 

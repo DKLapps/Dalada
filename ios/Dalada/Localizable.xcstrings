@@ -12815,6 +12815,29 @@
         }
       }
     },
+    "own.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Болмады"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не получилось"
+          }
+        }
+      }
+    },
     "packing.complete" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25787,13 +25810,13 @@
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сапар күндері"
+            "value" : "Күндер"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дни поездок"
+            "value" : "Дни"
           }
         }
       }
@@ -25804,19 +25827,42 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Distance by month"
+            "value" : "By month"
           }
         },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Айлар бойынша қашықтық"
+            "value" : "Айлар бойынша"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Километры по месяцам"
+            "value" : "По месяцам"
+          }
+        }
+      }
+    },
+    "trips.season.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Season"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маусым"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сезон"
           }
         }
       }

@@ -180,7 +180,7 @@ struct SharePackingSheet: View {
                     Button("common.cancel") { dismiss() }
                 }
             }
-            .failureBanner($errorText)
+            .failureBanner(detail: $errorText)
         }
     }
 
@@ -377,7 +377,7 @@ struct SharedPackingView: View {
                 }
             }
         }
-        .failureBanner($errorText)
+        .failureBanner(detail: $errorText)
         .dsRefreshable { await load() }
         .task {
             // Пока экран открыт — раз в 30 секунд: видно, кто что взял.

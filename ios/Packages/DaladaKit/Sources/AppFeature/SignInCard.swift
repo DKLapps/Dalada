@@ -16,7 +16,6 @@ struct SignInCard: View {
     @State private var password = ""
 
     var body: some View {
-        @Bindable var session = session
         VStack(spacing: AppSpacing.lg) {
             VStack(spacing: AppSpacing.sm) {
                 Text("auth.title")
@@ -62,7 +61,6 @@ struct SignInCard: View {
         .disabled(session.isWorking)
         .cardContentPadding()
         .cardStyle()
-        .failureBanner("auth.error.title", $session.errorMessage)
     }
 
     /// Почта и пароль: только вход, регистрации здесь нет.

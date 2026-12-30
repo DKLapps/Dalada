@@ -161,7 +161,7 @@ struct LiveShareRow: View {
                     }
                 }
             }
-            .failureBanner("live.failed", Binding(get: { live.errorText }, set: { live.errorText = $0 }))
+            .failureBanner("live.failed", detail: Binding(get: { live.errorText }, set: { live.errorText = $0 }))
         }
     }
 }

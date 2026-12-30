@@ -784,7 +784,7 @@ struct SavePlaceButton: View {
         .task(id: placeID) {
             isSaved = try? await environment.backend?.isPlaceSaved(placeID)
         }
-        .failureBanner($saveError)
+        .failureBanner(message: $saveError)
     }
 
     private func toggle() async {

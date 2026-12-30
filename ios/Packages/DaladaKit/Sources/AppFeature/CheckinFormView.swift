@@ -6,6 +6,7 @@ import Persistence
 import PhotosUI
 import SwiftUI
 import Sync
+import UIKit
 
 /// Чекин «Я здесь»: как клюёт, людность, вода, дорога, уловы, фото, заметка, видимость.
 /// Всё, кроме места, необязательно — чекин должен занимать 10 секунд.
@@ -317,6 +318,8 @@ struct CheckinFormView: View {
     }
 
     private func save() async {
+        // Клавиатура принадлежит форме и осталась бы поверх поздравления с рекордом.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         isSaving = true
         defer { isSaving = false }
         var checkin = draft
