@@ -107,7 +107,6 @@ struct TripParticipantsSection: View {
     @State private var picked: Set<UUID> = []
     @State private var isWorking = false
     @State private var actionError: String?
-    @State private var showsActionError = false
     @State private var confirmsLeave = false
     @State private var showsInviteLink = false
     /// Список участников раскрыт (свёрнутый — аватары и имена одной строкой).
@@ -177,11 +176,7 @@ struct TripParticipantsSection: View {
         } message: {
             Text("trip.participants.leaveConfirm")
         }
-        .alert("trip.participants.failed", isPresented: $showsActionError) {
-            Button("common.ok", role: .cancel) {}
-        } message: {
-            Text(verbatim: actionError ?? "")
-        }
+        .failureBanner(detail: $actionError)
     }
 
     /// Себя-ждущего показываем приглашением, а не строкой списка.
@@ -325,7 +320,6 @@ struct TripParticipantsSection: View {
             await load()
         } catch {
             actionError = error.localizedDescription
-            showsActionError = true
         }
     }
 }

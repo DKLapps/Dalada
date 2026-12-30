@@ -552,7 +552,7 @@ struct ChecklistProgressHeader: View {
                     .foregroundStyle(AppColors.Text.secondary)
             }
             if checklist.kind == .packing, checklist.tripDate != nil, let minutes = checklist.remindMinutes {
-                Label("packing.reminder.at \(PackingFormat.time(minutes: minutes))", systemImage: "bell")
+                Label("packing.reminder.at \(PackingFormat.time(minutes: minutes))", symbol: "bell")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }
@@ -627,6 +627,9 @@ struct StartPackingView: View {
     @State private var remindTime = PackingFormat.date(minutes: Checklist.defaultRemindMinutes)
     @State private var notificationsDenied = false
 
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<[AnyHashable]>()
+
     init(source: PackingSource? = nil, onCreated: @escaping @MainActor (Checklist) -> Void) {
         self.onCreated = onCreated
         _source = State(initialValue: source)
@@ -636,6 +639,7 @@ struct StartPackingView: View {
         EditSheetContainer(
             title: String(localized: "packing.start"),
             isSaveDisabled: source == nil || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            hasChanges: hasChanges,
             wrapInForm: false,
             onSave: create,
             onCancel: { dismiss() }
@@ -672,12 +676,20 @@ struct StartPackingView: View {
             guard isOn else { return }
             Task { notificationsDenied = !(await PackingReminders.requestPermission()) }
         }
+        .onAppear { baseline.setIfNeeded(fields) }
         .task {
             await lists.loadTemplates()
             if title.isEmpty {
                 title = defaultTitle(source)
             }
         }
+    }
+
+    private var fields: [AnyHashable] { [source, hasDate, tripDay, reminds, remindTime] }
+
+    /// Название, которое подставило приложение по списку, — не ввод человека.
+    private var hasChanges: Bool {
+        baseline.isChanged(fields) || (!title.isEmpty && title != defaultTitle(source))
     }
 
     /// По чему собираться: «выберите», шаблоны редакции и свои чеклисты.
@@ -742,6 +754,9 @@ struct ChecklistEditView: View {
     @State private var remindTime: Date
     @State private var notificationsDenied = false
 
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<[AnyHashable]>()
+
     init(checklist: Checklist?, onCreated: (@MainActor (UUID) -> Void)? = nil) {
         self.checklist = checklist
         self.onCreated = onCreated
@@ -755,10 +770,13 @@ struct ChecklistEditView: View {
 
     private var isPacking: Bool { checklist?.kind == .packing }
 
+    private var fields: [AnyHashable] { [title, hasDate, tripDay, reminds, remindTime] }
+
     var body: some View {
         EditSheetContainer(
             title: checklist == nil ? String(localized: "checklists.new") : String(localized: "checklist.edit"),
             isSaveDisabled: !(1...100).contains(title.trimmingCharacters(in: .whitespacesAndNewlines).count),
+            hasChanges: baseline.isChanged(fields),
             wrapInForm: false,
             onSave: save,
             onCancel: { dismiss() }
@@ -786,6 +804,7 @@ struct ChecklistEditView: View {
             guard isOn else { return }
             Task { notificationsDenied = !(await PackingReminders.requestPermission()) }
         }
+        .onAppear { baseline.setIfNeeded(fields) }
     }
 
     private func save() {

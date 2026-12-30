@@ -305,6 +305,8 @@ struct RuleZoneView: View {
         .animation(AppAnimation.smooth, value: rules.pack != nil)
         .navigationTitle(Text(verbatim: rules.pack?.zone(zoneID)?.name.text(for: RulesStore.language) ?? ""))
         .navigationBarTitleDisplayMode(.inline)
+        // Карту зоны ведут вбок: «назад» — только от края экрана.
+        .backSwipeFromEdge()
         .task { await rules.loadIfNeeded() }
         .task { await speciesStore.loadIfNeeded() }
     }

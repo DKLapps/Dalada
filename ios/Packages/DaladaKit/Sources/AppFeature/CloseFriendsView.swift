@@ -65,14 +65,7 @@ struct CloseFriendsView: View {
         .animation(AppAnimation.smooth, value: isLoaded)
         .navigationTitle("closeFriends.title")
         .task { await load() }
-        .alert(
-            "own.error.title",
-            isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })
-        ) {
-            Button("common.ok") {}
-        } message: {
-            Text(verbatim: errorText ?? "")
-        }
+        .failureBanner(detail: $errorText)
     }
 
     private func load() async {

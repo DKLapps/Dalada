@@ -357,7 +357,9 @@ struct MyCatchesView: View {
 
     var body: some View {
         Group {
-            if catches.isEmpty && isLoaded {
+            if catches.isEmpty && !isLoaded {
+                CardListPlaceholder()
+            } else if catches.isEmpty {
                 PlaceholderScreen(
                     icon: "fish",
                     title: String(localized: "profile.catches.title"),
@@ -386,6 +388,8 @@ struct MyCatchesView: View {
                 }
             }
         }
+        // Уловы проявляются на месте скелетона.
+        .animation(AppAnimation.smooth, value: isLoaded)
         .navigationTitle("profile.catches.title")
         .task { await load() }
     }

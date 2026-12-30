@@ -1,5 +1,6 @@
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import PhotosUI
 import SwiftUI
@@ -15,6 +16,8 @@ struct CatchFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(SpeciesStore.self) private var speciesStore
     @State private var draft: CatchDraft
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<CatchDraft>()
     @State private var pickerItem: PhotosPickerItem?
     @State private var isProcessingPhoto = false
     @State private var photoFailed = false
@@ -44,6 +47,7 @@ struct CatchFormView: View {
         EditSheetContainer(
             title: String(localized: "catch.form.title"),
             isSaveDisabled: !draft.isValid || isProcessingPhoto,
+            hasChanges: baseline.isChanged(draft) || isProcessingPhoto,
             wrapInForm: false,
             onSave: {
                 onDone(draft)
@@ -112,6 +116,7 @@ struct CatchFormView: View {
                 .padding(.vertical, AppSpacing.md)
             }
         }
+        .onAppear { baseline.setIfNeeded(draft) }
         .task { await speciesStore.loadIfNeeded() }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }

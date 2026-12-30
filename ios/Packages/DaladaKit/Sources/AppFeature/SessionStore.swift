@@ -64,12 +64,6 @@ final class SessionStore {
         set {}
     }
 
-    /// Для `.alert`: закрытие алерта сбрасывает ошибку.
-    var isShowingError: Bool {
-        get { errorMessage != nil }
-        set { if !newValue { errorMessage = nil } }
-    }
-
     /// Слушает вход и выход до закрытия приложения. Вызывается из `.task` корневого экрана.
     func start() async {
         guard let backend else {
@@ -132,7 +126,7 @@ final class SessionStore {
         switch result {
         case .failure(let error):
             if (error as? ASAuthorizationError)?.code != .canceled {
-                errorMessage = String(localized: "auth.error.generic")
+                errorMessage = Self.signInFailed
             }
         case .success(let authorization):
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
@@ -140,7 +134,7 @@ final class SessionStore {
                   let idToken = String(data: tokenData, encoding: .utf8),
                   let nonce = appleNonce
             else {
-                errorMessage = String(localized: "auth.error.generic")
+                errorMessage = Self.signInFailed
                 return
             }
             let fullName = credential.fullName
@@ -164,6 +158,7 @@ final class SessionStore {
     /// Вход по почте и паролю — для аккаунтов, которые заводит редакция (например, для проверки Apple).
     func signInWithEmail(_ email: String, password: String) async {
         guard let backend else { return }
+        errorMessage = nil
         isWorking = true
         defer { isWorking = false }
         do {
@@ -310,14 +305,20 @@ final class SessionStore {
 
     // MARK: Помощники
 
+    /// «Не удалось войти. Попробуйте ещё раз…» — баннер на корневом экране.
+    private static var signInFailed: String {
+        "\(String(localized: "auth.error.title")). \(String(localized: "auth.error.generic"))"
+    }
+
     private func perform(_ operation: () async throws -> Void) async {
+        errorMessage = nil
         isWorking = true
         defer { isWorking = false }
         do {
             try await operation()
         } catch {
             if !Self.isUserCancellation(error) {
-                errorMessage = String(localized: "auth.error.generic")
+                errorMessage = Self.signInFailed
             }
         }
     }

@@ -512,6 +512,8 @@ struct PlaceListScreen: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        // На карте «назад» — только от края экрана; у списка — отовсюду.
+        .backSwipeFromEdge(showsMap)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Picker(selection: $showsMap) {
@@ -769,7 +771,7 @@ struct SavePlaceButton: View {
     @Environment(PlacesStore.self) private var store: PlacesStore?
     @State private var isSaved: Bool?
     @State private var isWorking = false
-    @State private var failed = false
+    @State private var saveError: String?
 
     var body: some View {
         Button {
@@ -782,9 +784,7 @@ struct SavePlaceButton: View {
         .task(id: placeID) {
             isSaved = try? await environment.backend?.isPlaceSaved(placeID)
         }
-        .alert("place.card.save.failed", isPresented: $failed) {
-            Button("common.ok", role: .cancel) {}
-        }
+        .failureBanner(message: $saveError)
     }
 
     private func toggle() async {
@@ -797,7 +797,7 @@ struct SavePlaceButton: View {
             store?.setSaved(!current, placeID: placeID)
         } catch {
             isSaved = current
-            failed = true
+            saveError = String(localized: "place.card.save.failed")
         }
     }
 }

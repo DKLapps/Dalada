@@ -1,0 +1,9 @@
+• An elevation profile for every trip of yours: hold a finger on the chart to see the height at that point of the route.
+• Your season in My trips: the days you went out and the distance month by month.
+• A new personal record now gets a proper celebration, and you can share the catch right away.
+• A stray swipe no longer closes a report, a catch or any other form with what you entered.
+• Changed your mind about finishing a trip? Recording carries on by itself.
+• Darker captions you can read in the sun.
+• A photo opens from its own place and goes back to it. The back gesture no longer fires by accident on a trip’s or a fishing ban’s map.
+• When something goes wrong, the app says what it was without stopping you with a window.
+• Fixed the button labels when you select several items or checklists.

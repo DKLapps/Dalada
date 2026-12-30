@@ -53,14 +53,7 @@ struct OwnCatchActions: ViewModifier {
                     Task { await delete() }
                 }
             }
-            .alert(
-                "own.error.title",
-                isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })
-            ) {
-                Button("common.ok") {}
-            } message: {
-                Text(verbatim: errorText ?? "")
-            }
+            .failureBanner(detail: $errorText)
     }
 
     private var editButton: some View {

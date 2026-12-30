@@ -214,14 +214,7 @@ struct PlaceCardView: View {
         } message: { _ in
             Text("report.delete.message")
         }
-        .alert(
-            "own.error.title",
-            isPresented: Binding(get: { ownActionError != nil }, set: { if !$0 { ownActionError = nil } })
-        ) {
-            Button("common.ok") {}
-        } message: {
-            Text(verbatim: ownActionError ?? "")
-        }
+        .failureBanner(detail: $ownActionError)
         .sheet(isPresented: $showsEdit) {
             PlaceEditView(placeID: placeID, environment: environment) {
                 Task { await load() }

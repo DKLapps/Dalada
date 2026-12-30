@@ -11,6 +11,8 @@ struct PlaceFormView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: PlaceDraft
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<PlaceDraft>()
     @State private var step = Step.place
     @State private var isSaving = false
     @State private var saveError: String?
@@ -38,6 +40,7 @@ struct PlaceFormView: View {
             title: String(localized: "place.form.title"),
             isSaveDisabled: !draft.isValid,
             isSaving: isSaving,
+            hasChanges: baseline.isChanged(draft) || isSaving,
             wrapInForm: false,
             onSave: { Task { await save() } },
             onCancel: { dismiss() }
@@ -67,7 +70,7 @@ struct PlaceFormView: View {
             }
             .animation(AppAnimation.smooth, value: step)
         }
-        .interactiveDismissDisabled(isSaving)
+        .onAppear { baseline.setIfNeeded(draft) }
     }
 
     private var placeStep: some View {

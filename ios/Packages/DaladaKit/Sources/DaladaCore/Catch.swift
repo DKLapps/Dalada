@@ -201,6 +201,15 @@ public struct CheckinDraft: Equatable, Sendable {
     /// Где был телефон в момент чекина — по ней база подтверждает чекин (до 500 м от места).
     public var deviceLocation: GeoPoint?
 
+    /// Что в отчёте от человека: без точки телефона и погоды, которые приложение подставляет само. По нему
+    /// форма узнаёт, есть ли что терять.
+    public var personInput: CheckinDraft {
+        var input = self
+        input.deviceLocation = nil
+        input.conditions.weather = nil
+        return input
+    }
+
     public init(
         id: UUID = UUID(),
         placeID: UUID,

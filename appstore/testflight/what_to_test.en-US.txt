@@ -1,10 +1,13 @@
-This is version 1.0.4. Please check the main things:
+This is version 1.1.0. Please check the main things:
 
-• New icons: one Phosphor set on every screen, on the map and in the trip recording’s Live Activity. Check that every icon is there and reads well: the tabs, the “+” menu on the map, place markers on the map, buttons and rows, the Live Activity on the Lock Screen and in the Dynamic Island.
-• A new look: cards and sections on every screen are grey on the white page, with no “glass” (the places map, the feed, the profile, the report, trip and place forms, settings). Check that everything reads in light and dark mode: icons, text fields, progress bars, place photos and the track preview in posts. Buttons, the tab bar, the “+” menu on the map and the message field stay glass.
-• Email sign-in: the password field shows on the grey card just like the email field.
-• Times such as “5 min ago” in a thread’s header and in a place’s reports update by themselves; older ones show a date. With VoiceOver, “Saved” is spoken after a review, a report or a place is saved.
-• Green buttons (and the message send button) are a shade deeper, so white text on them reads better.
-• Everything else as in 1.0.3: “Ice” in a report, the “Ice angler” badge, the place card, reports and trip recording.
+• A report, a catch, a review, a new place: enter something and swipe down. The form stays; only the cross closes it, with no question.
+• Record a short trip, tap Finish, then the cross: recording carries on.
+• Open a trip of yours with a climb: the elevation profile is under the numbers, a finger on the chart shows the height.
+• Profile, Trips, All: your season on top, days out or distance by month.
+• Beat a record of yours in a report: a full-screen celebration, “Share the record” opens the picture of the catch, the report form closes.
+• Tap a photo in the profile, on a place card and in the feed: it grows out of its cell and goes back to it.
+• Offline, try to delete a catch or add a close friend: a red banner with the reason on top, not a window.
+• Captions are a darker grey: look at the feed, a place card and settings outdoors.
+• On the map of a trip, a ban zone and the list of places a sideways drag moves the map; the screen goes back only from the edge.
 
 Feedback — the Send Feedback button in TestFlight or dakacom@gmail.com.

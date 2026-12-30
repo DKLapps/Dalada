@@ -221,14 +221,7 @@ struct SuggestionReviewView: View {
         .sheet(item: $openedPlace) { selection in
             PlaceCardView(placeID: selection.id, environment: environment)
         }
-        .alert(
-            "review.failed",
-            isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })
-        ) {
-            Button("common.ok", role: .cancel) {}
-        } message: {
-            Text(verbatim: errorText ?? "")
-        }
+        .failureBanner(detail: $errorText)
     }
 
     @ViewBuilder

@@ -44,6 +44,12 @@ enum TripFormat {
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
     }
 
+    /// Высота над уровнем моря: «1 540 м» (набор высоты — `elevation`, с плюсом).
+    static func altitude(_ meters: Double) -> String {
+        Measurement(value: meters.rounded(), unit: UnitLength.meters)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+
     /// Название по умолчанию: «Рыбалка · 29 сентября».
     static func defaultTitle(activity: TripActivity, date: Date) -> String {
         String(localized: String.LocalizationValue(activity.titleKey)) + " · " + date.formatted(.dateTime.day().month(.wide))
@@ -154,10 +160,12 @@ struct TripRecordingView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var finishing: FinishRequest?
 
-    /// Открытый экран финиша: когда нажали «Финиш».
+    /// Открытый экран финиша: когда нажали «Финиш» и шла ли запись. Закрыли крестиком — запись, которая
+    /// шла, продолжается; поставленная на паузу человеком остаётся на паузе.
     struct FinishRequest: Identifiable {
         let id = UUID()
         let endedAt: Date
+        let resumesOnCancel: Bool
     }
 
     var body: some View {
@@ -188,7 +196,11 @@ struct TripRecordingView: View {
         }
         .sheet(item: $finishing) { request in
             TripFinishView(endedAt: request.endedAt, environment: environment) { didClose in
-                if didClose { dismiss() }
+                if didClose {
+                    dismiss()
+                } else if request.resumesOnCancel {
+                    Task { await recorder.resume() }
+                }
             }
             .interactiveDismissDisabled()
         }
@@ -258,8 +270,9 @@ struct TripRecordingView: View {
                 }
                 Button {
                     Task {
+                        let wasRecording = recorder.phase == .recording
                         await recorder.pause()
-                        finishing = FinishRequest(endedAt: Date())
+                        finishing = FinishRequest(endedAt: Date(), resumesOnCancel: wasRecording)
                     }
                 } label: {
                     Label("trip.finish", symbol: "stop.fill")
@@ -581,7 +594,8 @@ struct MyTripsSection: View {
     var body: some View {
         ProfileSection(
             "trips.title",
-            showsAll: trips.count > 3,
+            // За «Все» — ещё и сезон, поэтому ссылка есть и у трёх поездок.
+            showsAll: !trips.isEmpty,
             showsTitle: showsTitle
         ) {
             TripsListView(environment: environment, userID: userID)
@@ -636,11 +650,14 @@ struct TripsListView: View {
     let userID: UUID
 
     @State private var trips: [TripListEntry] = []
+    @State private var season: TripSeason?
     @State private var isLoaded = false
 
     var body: some View {
         Group {
-            if trips.isEmpty && isLoaded {
+            if trips.isEmpty && !isLoaded {
+                CardListPlaceholder()
+            } else if trips.isEmpty {
                 PlaceholderScreen(
                     icon: "figure.hiking",
                     title: String(localized: "trips.empty.title"),
@@ -649,32 +666,42 @@ struct TripsListView: View {
             } else {
                 // DesignKit 8.0.0: поездки — строки в стеклянной секции (до этого List), по дате.
                 ScrollView {
-                    CardList(trips, layout: .section) { entry in
-                        NavigationLink {
-                            TripDetailView(tripID: entry.id, environment: environment)
-                        } label: {
-                            TripRow(trip: entry.summary, host: entry.host)
-                                .contentShape(Rectangle())
+                    VStack(alignment: .leading, spacing: AppSpacing.xl) {
+                        TripSeasonCard(season: season)
+                        CardList(trips, layout: .section) { entry in
+                            NavigationLink {
+                                TripDetailView(tripID: entry.id, environment: environment)
+                            } label: {
+                                TripRow(trip: entry.summary, host: entry.host)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .rowDividerInset(ItemRowStyle.standard.symbolDividerInset)
                         }
-                        .buttonStyle(.plain)
-                        .rowDividerInset(ItemRowStyle.standard.symbolDividerInset)
                     }
                     .screenPadding()
                     .padding(.vertical, AppSpacing.md)
                 }
             }
         }
+        // Поездки проявляются на месте скелетона.
+        .animation(AppAnimation.smooth, value: isLoaded)
         .navigationTitle("trips.title")
-        .task {
-            trips = await TripsLoader(environment: environment, userID: userID).load(limit: 200)
-            isLoaded = true
-        }
-        .dsRefreshable {
-            trips = await TripsLoader(environment: environment, userID: userID).load(limit: 200)
-        }
+        // Календарь и столбики сезона листаются вбок: «назад» — только от края экрана.
+        .backSwipeFromEdge()
+        .task { await load() }
+        .dsRefreshable { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .daladaTripChanged)) { _ in
-            Task { trips = await TripsLoader(environment: environment, userID: userID).load(limit: 200) }
+            Task { await load() }
         }
+    }
+
+    private func load() async {
+        let loaded = await TripsLoader(environment: environment, userID: userID).load(limit: 200)
+        // Сезон — только свои поездки: в чужой, где я участник, трек и километры автора.
+        season = TripSeason(trips: loaded.filter { $0.host == nil }.map(\.summary), now: Date(), calendar: .current)
+        trips = loaded
+        isLoaded = true
     }
 }
 
@@ -722,10 +749,11 @@ struct TripDetailView: View {
     @Environment(ReactionStore.self) private var reactions
     @State private var trip: TripDetails?
     @State private var checkins: [TripCheckin] = []
+    /// Профиль высоты своей поездки (`my_trip_points`); у чужой высоты в ответе нет.
+    @State private var elevation: ElevationTrack?
     @State private var photoURLs: [String: URL] = [:]
     @State private var loadError: String?
     @State private var visibilityError: String?
-    @State private var showsVisibilityError = false
     @State private var selectedPlace: PlaceSelection?
     @State private var followed: FollowedRoute?
     @State private var showsEdit = false
@@ -761,6 +789,8 @@ struct TripDetailView: View {
         }
         .navigationTitle(Text(verbatim: trip?.summary.title ?? ""))
         .navigationBarTitleDisplayMode(.inline)
+        // Карту и профиль высоты ведут вбок: «назад» — только от края экрана.
+        .backSwipeFromEdge()
         .toolbar {
             if let trip, trip.isOwn {
                 // Картинка для Stories: трек без начала и конца, как у гостя.
@@ -787,11 +817,7 @@ struct TripDetailView: View {
                 }
             }
         }
-        .alert("trip.visibility.failed", isPresented: $showsVisibilityError) {
-            Button("common.ok", role: .cancel) {}
-        } message: {
-            Text(verbatim: visibilityError ?? "")
-        }
+        .failureBanner("trip.visibility.failed", detail: $visibilityError)
         .navigationDestination(isPresented: $showsPrivacyZones) {
             PrivacyZonesView(environment: environment)
         }
@@ -818,14 +844,7 @@ struct TripDetailView: View {
         } message: {
             Text("trip.delete.message")
         }
-        .alert(
-            "own.error.title",
-            isPresented: Binding(get: { ownActionError != nil }, set: { if !$0 { ownActionError = nil } })
-        ) {
-            Button("common.ok") {}
-        } message: {
-            Text(verbatim: ownActionError ?? "")
-        }
+        .failureBanner(detail: $ownActionError)
         .sheet(item: $selectedPlace) { selection in
             PlaceCardView(placeID: selection.id, environment: environment)
         }
@@ -916,6 +935,11 @@ struct TripDetailView: View {
                 }
                 .cardContentPadding()
                 .cardStyle()
+
+                if let elevation {
+                    TripElevationCard(track: elevation)
+                        .transition(.skeletonReveal)
+                }
 
                 // Комментарии — заметной кнопкой сразу под цифрами, а не значком в подписи.
                 CommentsButton(key: ReactionKey(.trip, trip.summary.id), isProminent: true)
@@ -1025,7 +1049,6 @@ struct TripDetailView: View {
             try? await environment.cache.save(updated, for: CacheKey.trip(tripID, viewer: session.profile?.id))
         } catch {
             visibilityError = error.localizedDescription
-            showsVisibilityError = true
         }
     }
 
@@ -1041,6 +1064,10 @@ struct TripDetailView: View {
                     checkins = (try? await backend.tripCheckins(tripID: tripID)) ?? []
                     let paths = checkins.flatMap { checkin in checkin.media.flatMap { [$0.thumbnailPath, $0.path] } }
                     photoURLs = (try? await backend.signedMediaURLs(paths: paths)) ?? [:]
+                    if loaded.isOwn, elevation == nil, let points = try? await backend.myTripPoints(tripID) {
+                        let track = ElevationTrack(points: points)
+                        withAnimation(AppAnimation.smooth) { elevation = track }
+                    }
                     return
                 }
             } catch {

@@ -148,14 +148,9 @@ public struct RootView: View {
         }
         // Вошёл после ссылки-приглашения — принимаем.
         .task(id: session.profile?.id) { await acceptPendingTripInvite() }
-        .alert(
-            "trip.inviteLink.failed",
-            isPresented: Binding(get: { inviteError != nil }, set: { if !$0 { inviteError = nil } })
-        ) {
-            Button("common.ok", role: .cancel) {}
-        } message: {
-            Text(verbatim: inviteError ?? "")
-        }
+        .failureBanner("trip.inviteLink.failed", detail: $inviteError)
+        // Вход не удался: одно место на приложение, хотя карточек входа на экране бывает две.
+        .failureBanner(message: $session.errorMessage)
         .alert("trip.inviteLink.signIn.title", isPresented: $inviteNeedsSignIn) {
             Button("common.ok", role: .cancel) { router.selection = .profile }
         } message: {
