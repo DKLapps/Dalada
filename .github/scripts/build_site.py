@@ -34,7 +34,7 @@ ORIGIN = os.environ.get("SITE_ORIGIN", "https://dklapps.github.io")
 PHOTOS = "https://pub-06c03b3c9f2e4de7b1a196206e04c258.r2.dev"
 TEMPLATE = os.path.join(SOURCE, "s", "page.template.html")
 # Apple ID приложения в App Store (вышло 2026-11-01): кнопка App Store и баннер Safari вместо
-# приглашения в бету (docs/release.md, R3). Пустой APP_STORE_ID в окружении — снова бета.
+# приглашения в бету (docs/archive/release-history.md, R3). Пустой APP_STORE_ID в окружении — снова бета.
 APP_STORE_ID = os.environ.get("APP_STORE_ID", "6817603558")
 APP_STORE_URL = "https://apps.apple.com/kz/app/dalada/id" + APP_STORE_ID if APP_STORE_ID else ""
 # Метки кампаний (docs/promotion.md, «Метки кампаний»): pt — токен поставщика, один на
