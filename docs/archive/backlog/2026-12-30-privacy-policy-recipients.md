@@ -1,11 +1,10 @@
 ---
-status: blocked
+status: done
 type: content
 priority: 2
 size: s
 created: 2026-12-30
 updated: 2026-12-30
-needs-owner: "«да» на одну строку политики: Cloudflare отдаёт и фото мест редакции"
 ---
 # Политика называет и фото мест у Cloudflare
 
@@ -20,4 +19,4 @@ needs-owner: "«да» на одну строку политики: Cloudflare �
 Ждёт: «да» владельца на эту строку.
 
 Заметки: unpkg уйдёт из списка, если положить библиотеку карты к себе
-([задача](2026-12-28-share-pages-own-map.md)).
+([задача](../../backlog/2026-12-28-share-pages-own-map.md)).
