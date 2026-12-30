@@ -11,7 +11,7 @@
 `WidgetBootstrap` (`TripLiveActivity`) для расширения.
 
 - **Акцент** — зелёный из `AccentColor`: `#2E8B57`, в тёмной теме `#3CB371`.
-- **Поверхности** — серая заливка, а не Liquid Glass: `surface = .fill` (решение владельца 2026-11-23: меньше
+- **Поверхности** — серая заливка, а не Liquid Glass: `surface = .fill` ([решение](../decisions/2026-11-23-grey-surfaces.md): меньше
   стекла). Стеклом остаются кнопки, таб-бар, меню «+» на карте и поле сообщения, панель записи поверх карты —
   материал. Страница под карточками — белая (`AppColors.Background.page`), иначе серое сольётся.
 - **Серое внутри карточки** — `AppColors.Background.container` / `.containerStrong`; где нужен `Color`, —
@@ -60,6 +60,9 @@
   под край карточки.
 - Строка для `PhotosPicker` — `UniversalRow` без аксессуара с `.contentShape(Rectangle())`.
 - Ошибка — `InlineStatusText`; у поля с пределом в модели — `limit:` («980/1000» с 80 %).
+- Форма с вводом передаёт `hasChanges:`, чтобы случайное смахивание её не закрыло (правило 9 блока
+  `designkit:agents`); сделано ещё не везде —
+  [задача](../backlog/2026-12-30-forms-hold-changes.md).
 
 ## Экраны и списки
 

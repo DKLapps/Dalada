@@ -1,16 +1,15 @@
 # Инфраструктура
 
-> Обновлено 2026-11-01: как устроено на версии 1.0.0 (в App Store Казахстана). Исходный план
-> (Xcode Cloud, админка на Cloudflare Pages, свой домен, два проекта Supabase) упрощён — что
-> осталось на потом, сказано в разделах.
+> Где что размещено, лимиты, CI/CD, бэкапы и переезд в РК. План до реализации —
+> [в архиве](archive/plans/2026-09-29-architecture.md).
 
 ## Принципы
 
 1. **$0, пока хватает бесплатных планов**: Supabase Free, Cloudflare R2, GitHub (репозиторий
    публичный — Actions, в том числе macOS, бесплатны).
 2. **Персональные данные — в РК**: этого требует закон РК. 1.0 вышла на Supabase Cloud во
-   Франкфурте; когда переезжать — открытое решение 7 в
-   [05-release](release.md#решения) (рекомендация — в первые месяцы после выхода).
+   Франкфурте; когда переезжать, решает владелец
+   ([задача о данных в РК](backlog/2026-11-26-data-in-kazakhstan.md)).
 3. **Переносимость.** Supabase — open source; схема и функции — в миграциях репозитория. Адрес и
    ключ бэкенда вшиты в сборку (секреты `SUPABASE_HOST` / `SUPABASE_KEY`): удалённой конфигурации
    пока нет, переезд требует новой сборки (см. «Переезд в Казахстан»).
@@ -30,7 +29,7 @@
 | Код, CI, сборки iOS | **GitHub Actions** (macOS) → TestFlight и App Store Connect | Без ПД |
 
 Отдельного проекта для разработки нет: миграции и тесты идут в локальном стеке (`supabase start`) и
-в CI, в облако попадает только то, что прошло тесты в `main`.
+в CI, в облако идёт только то, что прошло тесты в `main`.
 
 ## Лимиты бесплатного Supabase
 
@@ -53,24 +52,26 @@
 
 | Что | Workflow | Когда и что делает |
 |-----|----------|--------------------|
-| База | **Supabase** | На каждое изменение `supabase/`: локальный стек → миграции с нуля → линтер → тесты pgTAP. В облако миграции применяет GitHub-интеграция Supabase при слиянии в `main` |
+| База | **Supabase** | На каждое изменение `supabase/`: локальный стек → миграции с нуля → линтер → тесты pgTAP. В облако миграции при слиянии в `main` **не** попадают (интеграция Supabase не подключена к `DKLapps/Dalada`, [задача](backlog/2026-12-30-supabase-integration.md)): их применяет сессия, порядок — навык `supabase-migration` |
 | Edge Functions | **Edge Functions** | Деплой `supabase/functions` при изменениях в `main` |
 | iOS | **iOS** | macOS: сборка приложения и тесты пакета `DaladaKit` на ветках `claude/**` и в `main`; задача **Design lint** — токены DesignKit и отступы строк. iOS-код попадает в `main` только после зелёной сборки |
 | Сборка в TestFlight | **TestFlight**, **TestFlight info** | Вручную: архив, облачная подпись, загрузка (номер сборки — 100 + номер запуска); тексты TestFlight и отправка внешним тестировщикам ([testflight.md](testflight.md)) |
-| App Store | **App Store page**, **App Store release**, **Screenshots**, **App Store featuring** | Тексты страницы, версия, анкеты, сборка к версии, скриншоты ([05-release](release.md#выпуск-обновлений)); события App Store и номинации на рекомендацию ([promotion-texts](promotion-texts.md)) |
-| Карта | **Map tiles**, **Editorial photos** | Тайлы из OpenStreetMap — раз в месяц и вручную; стили — при изменениях `map/`; фото мест редакции — на R2 |
-| Сайт | **Pages** | При изменениях `docs/public` и сборщика, и раз в сутки (страницы публичных мест) |
+| App Store | **App Store page**, **App Store release**, **Screenshots**, **App Store featuring** | Тексты страницы, версия, анкеты, сборка к версии, скриншоты ([release.md](release.md#выпуск-обновлений)); события App Store и номинации на рекомендацию ([promotion-texts](promotion-texts.md)) |
+| Карта | **Map tiles**, **Editorial photos**, **Photo candidates** | Тайлы из OpenStreetMap — раз в месяц и вручную; стили — при изменениях `map/`; фото мест редакции — на R2; **Photo candidates** — вручную: ищет свободные фото для мест редакции |
+| Сайт | **Pages** | При изменениях `docs/public` и сборщика, и раз в сутки (страницы публичных мест, статей и запретов). База не ответила с трёх попыток — прогон красный, на сайте остаётся прежняя версия |
 | Бэкапы | **Backup** | Каждую ночь (ниже) |
-| Дизайн-система | **DesignKit update** | Раз в сутки: новая версия DesignKit → сборка и тесты → в `main`, если зелёные |
+| Дизайн-система | **DesignKit update** | Дважды в сутки: новая версия DesignKit → сборка и тесты → в `main`, если зелёные |
 | Пуши | **Push check** | Вручную: миграции в облаке, секреты функции (только имена), очередь, пробный пуш |
+| Документы | **Standard** | На каждый PR и пуш и раз в сутки: формат документов и блок правил в `CLAUDE.md` по стандарту Warehouse |
 
 ## Мониторинг
 
 - **Бэкенд:** логи и отчёты Supabase (API, Postgres, Auth, Edge Functions), советник по
   производительности и безопасности в панели Supabase; пуши — workflow **Push check**.
 - **iOS:** Xcode Organizer (краши, зависания) и MetricKit → закрытая таблица `private.diagnostics`
-  без привязки к человеку ([05-release](release.md#r1-витрина-и-надёжность)); отзывы о
-  сбоях из TestFlight — **TestFlight info** с галочкой «crashes».
+  без привязки к человеку: не больше 20 отчётов в день на аккаунт, храним 90 дней. Смотреть в Supabase
+  Studio: `select kind, signature, app_version, count(*) from private.diagnostics group by 1, 2, 3 order by 4 desc`.
+  Отзывы о сбоях из TestFlight — **TestFlight info** с галочкой «crashes».
 - **Метрики продукта:** SQL-функции по данным в базе, без событий и SDK аналитики
   ([M17](archive/plans/M17-metrics.md)).
 - **Доступность:** внешней проверки пока нет.
@@ -84,7 +85,7 @@ Workflow **Backup** (`.github/workflows/backup.yml`):
 | База | Каждую ночь (01:41 по Алматы, GitHub часто опаздывает на несколько часов): `.github/scripts/backup_dump.sh` снимает роли, схему, данные и расписание pg_cron → архив шифруется age → `db/` в закрытом бакете R2 → **та же копия скачивается обратно и восстанавливается в чистый локальный Supabase** скриптом `.github/scripts/backup_restore.sh`: число строк в каждой таблице сверяется с копией и с рабочей базой |
 | Фото (Storage `media`) | Раз в неделю (ночь на понедельник) или вручную с галочкой: все файлы одним архивом, шифруется age → `media/` того же бакета |
 | Сколько храним | 29 дней: политика конфиденциальности обещает, что копии перезаписываются в течение 30 дней |
-| Чего в копии нет | Секреты из vault (`push_function_url`, `push_worker_secret`), история миграций и Edge Functions: они в репозитории и секретах |
+| Чего в копии нет | Секреты vault (`push_function_url`, `push_worker_secret`) и секреты функции `push` (`APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_PRIVATE_KEY`, `PUSH_WORKER_SECRET`): они есть только в самом проекте Supabase. Ключ APNs `.p8` Apple отдаёт один раз, хранить его в менеджере паролей. История миграций и Edge Functions — в репозитории |
 
 Пароль базы не хранится нигде: Supabase CLI по токену `SUPABASE_ACCESS_TOKEN` заводит временную роль
 `cli_login_postgres`, она живёт несколько минут. Копия базу только читает. Логи публичные: workflow
@@ -114,7 +115,8 @@ Workflow **Backup** (`.github/workflows/backup.yml`):
 3. **Токен Supabase.** Access Tokens в настройках аккаунта Supabase, только на проект Dalada, с самым
    долгим сроком → секрет GitHub `SUPABASE_ACCESS_TOKEN`. Он общий для Backup, Edge Functions и Push check.
    Права: Project settings, Connection pooling, API keys, API key secrets, Edge function secrets — Read only;
-   Database и Edge Functions — Read and write. Когда срок выйдет, Backup станет красным и скажет об этом.
+   Database и Edge Functions — Read and write. Срок виден там же, в Access Tokens: выпустить
+   новый заранее, иначе Backup, Edge Functions и Push check станут красными.
 
 Остальное уже есть в секретах репозитория: `SUPABASE_PROJECT_REF` (Edge Functions) и `R2_ACCESS_KEY_ID`,
 `R2_SECRET_ACCESS_KEY` (карта). Проверка: Actions → Backup → Run workflow с галочкой «фото».
@@ -122,7 +124,7 @@ Workflow **Backup** (`.github/workflows/backup.yml`):
 ### Как вернуть базу после сбоя
 
 Только в **новый пустой проект**: в базу, где уже есть таблицы Dalada, скрипт не пишет. На Mac нужны
-`brew install age libpq && brew link --force libpq` и репозиторий; команды — из его корня.
+`brew install age libpq supabase/tap/supabase && brew link --force libpq` и репозиторий; команды — из его корня.
 
 1. **Скачать копию.** Cloudflare → R2 → `dalada-backups` → `db/`, самый новый файл до сбоя. Открыть:
    ```bash
@@ -138,17 +140,22 @@ Workflow **Backup** (`.github/workflows/backup.yml`):
 4. **Фото.** Скачать новейший `media/dalada-media-….tar.age` и открыть так же (`tar -x` без `z`). Файлы в
    Storage: `supabase link --project-ref <новый>`, затем из папки архива
    `supabase storage cp -r media ss:/// --linked --experimental -j 8`.
-5. **Остальное.** Секреты vault `push_function_url` и `push_worker_secret`
-   ([M6d](archive/plans/M6-beta-readiness.md)); новый `SUPABASE_PROJECT_REF` и workflow **Edge Functions**;
-   история миграций — `supabase migration repair --status applied <версии из supabase/migrations>`; вход
-   через Apple и Google — в настройках Auth нового проекта.
-6. **Приложение.** Новые `SUPABASE_HOST` и `SUPABASE_KEY` и новая сборка; люди один раз входят заново.
+5. **Остальное.** Новый токен `SUPABASE_ACCESS_TOKEN` на новый проект (права — «Настройка», п. 3) и новый
+   `SUPABASE_PROJECT_REF`; секреты функции (`APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_PRIVATE_KEY`,
+   `PUSH_WORKER_SECRET`) в Supabase → Edge Functions → Secrets и секреты vault
+   ([M6d](archive/plans/M6-beta-readiness.md)), нет файла `.p8` — новый ключ APNs у Apple; workflow
+   **Edge Functions**, затем **Push check**; история миграций — `supabase migration repair --status applied
+   <версии из supabase/migrations>`; вход через Apple и Google — в настройках Auth нового проекта.
+6. **Приложение и сайт.** Новые `SUPABASE_HOST` и `SUPABASE_KEY`, workflow **Pages** и новая сборка; люди
+   один раз входят заново.
 7. Удалить `~/dalada-restore`: там личные данные без шифра.
 
 ## Безопасность
 
 - RLS на всех таблицах; чужие данные — только через RPC с огрублением координат; тесты видимости в CI
-  (pgTAP); советник безопасности Supabase без предупреждений.
+  (pgTAP). Советник безопасности Supabase предупреждает только о том, что RPC с `SECURITY DEFINER` открыты
+  гостю и вошедшим (так устроен API) и что выключена проверка утёкших паролей (пароль есть лишь у аккаунта
+  для проверки Apple). Другое предупреждение — повод разобраться.
 - Сервисный ключ (`service_role`) — только в Edge Functions, никогда в приложении, репозитории и чате.
 - Секреты функций (ключ APNs) — в секретах Supabase и Vault; ключ App Store Connect, ключи R2 и
   демо-аккаунт — в секретах GitHub.
@@ -156,7 +163,7 @@ Workflow **Backup** (`.github/workflows/backup.yml`):
 
 ## Данные за пределами РК (до переезда)
 
-Нужна проверка юристом (решение 7 в [05-release](release.md#решения)); политика
+Нужна проверка юристом ([задача о данных в РК](backlog/2026-11-26-data-in-kazakhstan.md)); политика
 конфиденциальности говорит, где хранятся данные; создавая аккаунт, человек соглашается на передачу.
 
 | Сервис | Что получает | Зачем |
@@ -165,13 +172,14 @@ Workflow **Backup** (`.github/workflows/backup.yml`):
 | Apple | APNs-токены, данные Sign in with Apple | Пуши, вход |
 | Google | Данные входа через Google | Вход |
 | Open-Meteo | Координаты места, округлённые до ~1 км (IP-адрес) | Погода у места |
-| Cloudflare | Запросы тайлов (IP-адрес); зашифрованные копии базы и фото в R2 | Карта, резервные копии |
+| Cloudflare | Запросы тайлов и фото мест редакции (IP-адрес); зашифрованные копии базы и фото в R2 | Карта, фото, резервные копии |
 | GitHub | Запросы страниц сайта (IP-адрес) | Сайт и страницы «Поделиться» |
+| OpenFreeMap, unpkg.com | Запросы карты и её библиотеки (IP-адрес) | Карта на страницах «Поделиться» ([задача](backlog/2026-12-28-share-pages-own-map.md): перейти на свою) |
 
 ## Переезд в Казахстан
 
-**Когда:** решение 7 в [05-release](release.md#решения) — рекомендация: в первые месяцы
-после выхода 1.0. Начать стоит с удалённой конфигурации (адрес бэкенда, который приложение берёт с
+**Когда:** решает владелец ([задача о данных в РК](backlog/2026-11-26-data-in-kazakhstan.md)), рекомендация —
+в первые месяцы после выхода 1.0. Начать стоит с удалённой конфигурации (адрес бэкенда, который приложение берёт с
 сайта): тогда переезд не зависит от того, обновили ли все приложение.
 
 **Куда:** self-hosted Supabase (Docker Compose) на VM в РК + S3-хранилище в РК для Storage.

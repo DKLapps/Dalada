@@ -13,7 +13,8 @@
 - метки кампаний App Store Connect в ссылках на App Store (переменная репозитория APP_STORE_PT) и
   метатег Google Search Console (GOOGLE_SITE_VERIFICATION) — docs/promotion.md.
 
-Без секретов или без сети сайт всё равно собирается — только без страниц мест, статей и запретов.
+Без секретов (форк, свой компьютер) сайт собирается без страниц мест, статей и запретов. С секретами, но без
+ответа базы после трёх попыток сборка падает: на GitHub Pages остаётся прежний сайт со всеми страницами.
 Ключ и адрес в журнал не печатаем: репозиторий публичный.
 """
 import html
@@ -33,7 +34,7 @@ ORIGIN = os.environ.get("SITE_ORIGIN", "https://dklapps.github.io")
 PHOTOS = "https://pub-06c03b3c9f2e4de7b1a196206e04c258.r2.dev"
 TEMPLATE = os.path.join(SOURCE, "s", "page.template.html")
 # Apple ID приложения в App Store (вышло 2026-11-01): кнопка App Store и баннер Safari вместо
-# приглашения в бету (docs/release.md, R3). Пустой APP_STORE_ID в окружении — снова бета.
+# приглашения в бету (docs/archive/release-history.md, R3). Пустой APP_STORE_ID в окружении — снова бета.
 APP_STORE_ID = os.environ.get("APP_STORE_ID", "6817603558")
 APP_STORE_URL = "https://apps.apple.com/kz/app/dalada/id" + APP_STORE_ID if APP_STORE_ID else ""
 # Метки кампаний (docs/promotion.md, «Метки кампаний»): pt — токен поставщика, один на
@@ -236,10 +237,9 @@ def fetch_species(url, key):
         headers={"apikey": key, "Authorization": "Bearer " + key},
     )
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            rows = json.load(response)
+        rows = site_content.load(request)
     except Exception as error:  # noqa: BLE001 — без названий рыб страница всё равно полезна
-        print("Справочник рыб не загрузился (" + type(error).__name__ + ")")
+        print("Справочник рыб не загрузился (" + site_content.reason(error) + ")")
         return {}
     return {r["id"]: (r.get("sort_order") or 0, r["name_ru"]) for r in rows if r.get("id") and r.get("name_ru")}
 
@@ -291,8 +291,7 @@ def fetch_places(url, key):
             headers={"apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(request, timeout=60) as response:
-            page = json.load(response)
+        page = site_content.load(request)
         places += page
         if len(page) < PAGE:
             return places
@@ -355,10 +354,8 @@ def main():
     extra = content_pages(url, key)
     try:
         places = fetch_places(url, key)
-    except Exception as error:  # noqa: BLE001 — сайт важнее страниц мест
-        print("Места не загрузились (" + type(error).__name__ + ") — страницы мест не собраны")
-        write_sitemap([], extra)
-        return
+    except Exception as error:  # noqa: BLE001 — причина любая, сайт без страниц мест не публикуем
+        sys.exit("Места не загрузились (" + site_content.reason(error) + "): сайт не публикуем, остаётся прежний")
 
     species = fetch_species(url, key)
     with_info = 0
@@ -395,8 +392,8 @@ def main():
 
 
 def content_pages(url, key):
-    """Статьи и запреты на лов (site_content.py). Каждая часть — отдельно: сбой одной не мешает другой.
-    Возвращает адреса для sitemap."""
+    """Статьи и запреты на лов (site_content.py). Не собралась любая часть — сборка падает: сайт без неё
+    не публикуем. Возвращает адреса для sitemap."""
     sitemap = []
     app_id = APP_STORE_ID or ""
     parts = [
@@ -408,9 +405,9 @@ def content_pages(url, key):
     for name, build in parts:
         try:
             files, entries = build()
-        except Exception as error:  # noqa: BLE001 — сайт важнее этих страниц
-            print("Страницы «" + name + "» не собраны (" + type(error).__name__ + ")")
-            continue
+        except Exception as error:  # noqa: BLE001 — причина любая, сайт без этих страниц не публикуем
+            sys.exit("Страницы «" + name + "» не собраны (" + site_content.reason(error)
+                     + "): сайт не публикуем, остаётся прежний")
         for path, text in files.items():
             target = os.path.join(OUTPUT, path)
             os.makedirs(os.path.dirname(target), exist_ok=True)

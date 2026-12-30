@@ -4,7 +4,8 @@ name: Pages
 # (https://dklapps.github.io/Dalada/…). Публикуется только docs/public, не внутренние документы.
 # Плюс страницы «Поделиться» (docs/archive/plans/M29-web-share.md): /s/?trip=…, /s/?catch=…, /p/<место>/ —
 # страницы мест собираются из базы раз в день, чтобы новые публичные места получили превью.
-# Статьи и запреты на лов (site_content.py) — тоже из базы, раз в день.
+# Статьи и запреты на лов (site_content.py) — тоже из базы, раз в день. База не ответила с трёх попыток —
+# прогон красный, на сайте остаётся прежняя версия.
 # Один раз: Settings → Pages → Build and deployment → Source: GitHub Actions.
 on:
   push:
