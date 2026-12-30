@@ -128,14 +128,7 @@ struct CommentsView: View {
         .safeAreaBar(edge: .bottom) {
             composer
         }
-        .alert("comments.deleteFailed", isPresented: Binding(
-            get: { deleteError != nil },
-            set: { if !$0 { deleteError = nil } }
-        )) {
-            Button("common.ok", role: .cancel) {}
-        } message: {
-            Text(verbatim: deleteError ?? "")
-        }
+        .failureBanner("comments.deleteFailed", $deleteError)
     }
 
     /// Поле комментария из DesignKit: стекло над списком, кнопка отправки внутри. Гостю — то же

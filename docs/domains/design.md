@@ -36,7 +36,7 @@
 | Заголовок раздела | `SectionHeader` без значка |
 | Люди и сообщество | `Avatar`, `PersonRow` (`style: .card` — шапка профиля), `ThreadCard`, `ReviewCard`, `ReactionButton`, `MessageComposer`. Ответы и комментарии — `CommentRow`, а не `MessageBubble` и `ConversationDivider`: те для переписки двоих, а её в Dalada нет |
 | Достижения | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`; сборы — `ChecklistRow`, `ChecklistSummaryRow` |
-| Фото | `PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer`; по ссылке — `RemotePhoto`, грузит `PhotoCache` через `DesignKitPhotoLoader` |
+| Фото | `PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer`; по ссылке — `RemotePhoto`, грузит `PhotoCache` через `DesignKitPhotoLoader`. На весь экран фото открывается из своей клетки: `.zoomTile(id:in:cornerRadius:)` на превью, `.zoomDestination(id:in:)` на просмотре |
 | Контент | `ThumbnailCard` / `ThumbnailRow`, `ArticleBody`, `ExpandableText`, `ActivityTimeline`, `MonthCalendar` |
 | Картинки для Stories | `ShareCardSheet` / `ShareCardFrame` со стилем `ShareCard.Style.dalada` |
 | Мини-плеер записи, районы карты, вопрос перед системным запросом | `LiveSessionBar`, `DownloadRow`, `PromptSheet` |
@@ -46,6 +46,9 @@
 | Выбор из длинного списка с «Создать» | `SearchablePicker` (экипировка в чеклист, `GearPickerView`: «Создать» кладёт предмет в «Прочее»); тип места — меню, их девять |
 | Цвета на карте | `AppColors.Palette`: одинаковы в обеих темах, белый символ на них читается; что какого цвета — `MapEngine/MapColors.swift`. Зоны запретов — `AppColors.Status`. Системных цветов на карте нет |
 | Цвет статуса | Текстом — `AppColors.Status.negativeText` / `.warningText` / `.positiveText` (ошибки, «пауза», «сошли с маршрута», «на проверке», «проверено»); без `Text` — только заливки, полосы, графики и зоны. `Badge`, `RecommendationBox` и `InlineStatusText` делают текст читаемым сами |
+| Действие не удалось | `.failureBanner($errorText)` (`OutcomeBanner.swift`, поверх `messageBanner`), с тем, что именно не удалось, — `.failureBanner("live.failed", $errorText)`. Системный `.alert` — только когда человек должен что-то решить («Войдите, чтобы…») |
+| Большой момент (новый личный рекорд) | `MomentPresenter.shared.present` с `MomentOverlay` поверх приложения |
+| Графики | `CalendarHeatmap` и `BarChart` — сезон в «Моих поездках», `ElevationProfile` — высота своей поездки (`TripInsightViews.swift`) |
 | Итог действия для VoiceOver | `AccessibilityAnnouncer.announce(String(localized: "common.saved"))` |
 
 ## Формы
@@ -80,8 +83,10 @@
 - **Разделитель** под текстом: кнопка или ссылка вокруг строки со значком несёт `.rowDividerInset(_:)` сама,
   метка его наружу не передаёт. Для `ItemRow` с `.symbol` — `ItemRowStyle.standard.symbolDividerInset`, после
   аватара или скелетона — `ItemRowMetrics.symbolInset`.
-- **Загрузка:** скелетон той же формы на месте компонента, а не `ProgressView()`; строка без своего —
-  `SkeletonRow`; на скелетон целиком — `.skeletonLoadingLabel()` (VoiceOver читает его одним элементом, ключ
+- **Карта, график, лента вбок на открытом экране** — `.backSwipeFromEdge()`: жест «назад» работает от края и не
+  мешает вести карту.
+- **Загрузка:** скелетон той же формы на месте компонента, а не `ProgressView()`; список своих вещей —
+  `CardListPlaceholder`, строка без своего — `SkeletonRow`; на скелетон целиком — `.skeletonLoadingLabel()` (VoiceOver читает его одним элементом, ключ
   `skeleton.loading`).
 
 ## Движение

@@ -15,7 +15,6 @@ struct ProfileSettingsView: View {
     @State private var nameError: String?
     @State private var confirmsDelete = false
     @State private var deleteError: String?
-    @State private var showsDeleteError = false
     @State private var photoItem: PhotosPickerItem?
     @State private var isSavingPhoto = false
     @State private var photoError: String?
@@ -160,11 +159,7 @@ struct ProfileSettingsView: View {
         } message: {
             Text("account.delete.message")
         }
-        .alert("account.delete.failed", isPresented: $showsDeleteError) {
-            Button("common.ok", role: .cancel) {}
-        } message: {
-            Text(verbatim: deleteError ?? "")
-        }
+        .failureBanner("account.delete.failed", $deleteError)
     }
 
     // MARK: - Секции
@@ -267,7 +262,6 @@ struct ProfileSettingsView: View {
     private func deleteAccount() async {
         if let error = await session.deleteAccount() {
             deleteError = error
-            showsDeleteError = true
         } else {
             dismiss()
         }

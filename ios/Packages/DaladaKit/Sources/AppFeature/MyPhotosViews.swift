@@ -34,13 +34,14 @@ struct MyPhotosSection: View {
     @State private var urls: [String: URL] = [:]
     @State private var isLoaded = false
     @State private var opened: MyPhoto?
+    @Namespace private var zoom
 
     var body: some View {
         ProfileSection("profile.photos.title", showsAll: photos.count > 6, showsTitle: showsTitle) {
             MyPhotosView(environment: environment, userID: userID)
         } content: {
             if !photos.isEmpty {
-                PhotoGrid(photos: Array(photos.prefix(6)), urls: urls) { opened = $0 }
+                PhotoGrid(photos: Array(photos.prefix(6)), urls: urls, zoom: zoom) { opened = $0 }
                     .transition(.skeletonReveal)
             } else if isLoaded {
                 ProfileSectionHint(text: String(localized: "profile.photos.empty"))
@@ -60,6 +61,7 @@ struct MyPhotosSection: View {
         .fullScreenCover(item: $opened) { photo in
             let shown = Array(photos.prefix(6))
             PhotoViewer(media: shown.map(\.reportMedia), urls: urls, selection: photo.id)
+                .zoomDestination(id: photo.id, in: zoom)
         }
     }
 
@@ -88,6 +90,7 @@ struct MyPhotosView: View {
     @State private var isLoadingMore = false
     @State private var loadFailed = false
     @State private var opened: MyPhoto?
+    @Namespace private var zoom
 
     var body: some View {
         ScrollView {
@@ -103,7 +106,7 @@ struct MyPhotosView: View {
                     VStack(alignment: .leading, spacing: AppSpacing.sm) {
                         Text(verbatim: month.id.formatted(.dateTime.month(.wide).year()))
                             .font(AppTypography.bodyEmphasis)
-                        PhotoGrid(photos: month.photos, urls: urls) { opened = $0 }
+                        PhotoGrid(photos: month.photos, urls: urls, zoom: zoom) { opened = $0 }
                     }
                 }
                 if !photos.isEmpty {
@@ -122,6 +125,7 @@ struct MyPhotosView: View {
         .dsRefreshable { await reload() }
         .fullScreenCover(item: $opened) { photo in
             PhotoViewer(media: photos.map(\.reportMedia), urls: urls, selection: photo.id)
+                .zoomDestination(id: photo.id, in: zoom)
         }
     }
 
@@ -169,15 +173,17 @@ struct MyPhotosView: View {
     }
 }
 
-/// Сетка квадратных превью в три колонки.
+/// Сетка квадратных превью в три колонки. Фото открывается из своей клетки и в неё возвращается.
 struct PhotoGrid: View {
     let photos: [MyPhoto]
     let urls: [String: URL]
+    let zoom: Namespace.ID
     let onOpen: @MainActor (MyPhoto) -> Void
 
     var body: some View {
         DesignComponents.PhotoGrid(photos, onOpen: { onOpen($0) }, label: { $0.placeName }) { photo in
             RemotePhoto(path: photo.thumbnailPath, url: urls[photo.thumbnailPath])
+                .zoomTile(id: photo.id, in: zoom, cornerRadius: AppRadius.md)
         }
     }
 }

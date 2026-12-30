@@ -161,14 +161,7 @@ struct LiveShareRow: View {
                     }
                 }
             }
-            .alert(
-                "live.failed",
-                isPresented: Binding(get: { live.errorText != nil }, set: { if !$0 { live.errorText = nil } })
-            ) {
-                Button("common.ok") {}
-            } message: {
-                Text(verbatim: live.errorText ?? "")
-            }
+            .failureBanner("live.failed", Binding(get: { live.errorText }, set: { live.errorText = $0 }))
         }
     }
 }

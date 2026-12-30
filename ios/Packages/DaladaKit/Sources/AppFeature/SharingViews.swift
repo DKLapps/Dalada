@@ -137,7 +137,9 @@ struct UserTripsListView: View {
 
     var body: some View {
         Group {
-            if trips.isEmpty && isLoaded {
+            if trips.isEmpty && !isLoaded {
+                CardListPlaceholder()
+            } else if trips.isEmpty {
                 PlaceholderScreen(
                     icon: "figure.hiking",
                     title: String(localized: "person.trips.empty"),
@@ -167,6 +169,8 @@ struct UserTripsListView: View {
                 }
             }
         }
+        // Поездки проявляются на месте скелетона.
+        .animation(AppAnimation.smooth, value: isLoaded)
         .navigationTitle("person.trips")
         .task { await reload() }
         .dsRefreshable { await reload() }

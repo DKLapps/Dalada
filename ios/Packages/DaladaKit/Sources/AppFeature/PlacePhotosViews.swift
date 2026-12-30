@@ -15,11 +15,13 @@ struct PlacePhotosHeader: View {
     let environment: AppEnvironment
 
     @State private var opened: PlaceGalleryPhoto?
+    @Namespace private var zoom
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             PhotoStrip(photos, size: 150, onOpen: { opened = $0 }) { photo in
                 RemotePhoto(path: photo.thumbnailPath, url: urls[photo.thumbnailPath])
+                    .zoomTile(id: photo.id, in: zoom, cornerRadius: AppRadius.md)
             }
             NavigationLink {
                 PlacePhotosGrid(placeID: placeID, placeName: placeName, environment: environment)
@@ -30,6 +32,7 @@ struct PlacePhotosHeader: View {
         }
         .fullScreenCover(item: $opened) { photo in
             PlacePhotoViewer(photos: photos, urls: urls, selection: photo.id, environment: environment)
+                .zoomDestination(id: photo.id, in: zoom)
         }
     }
 }
@@ -49,6 +52,7 @@ struct PlacePhotosGrid: View {
     @State private var hasMore = true
     @State private var loadError: String?
     @State private var opened: PlaceGalleryPhoto?
+    @Namespace private var zoom
 
     private var gallery: [PlaceGalleryPhoto] {
         PlaceGalleryPhoto.gallery(editorial: kind == .catches ? [] : editorial, visitors: photos)
@@ -87,6 +91,7 @@ struct PlacePhotosGrid: View {
                         onReachEnd: { Task { await loadMore() } }
                     ) { photo in
                         RemotePhoto(path: photo.thumbnailPath, url: urls[photo.thumbnailPath])
+                            .zoomTile(id: photo.id, in: zoom, cornerRadius: 0)
                     }
                     .transition(.skeletonReveal)
                     // Следующая страница: скелетон ряда, пока грузится, «Повторить» при ошибке (DesignKit).
@@ -105,6 +110,7 @@ struct PlacePhotosGrid: View {
         .dsRefreshable { await reload() }
         .fullScreenCover(item: $opened) { photo in
             PlacePhotoViewer(photos: gallery, urls: urls, selection: photo.id, environment: environment)
+                .zoomDestination(id: photo.id, in: zoom)
         }
     }
 

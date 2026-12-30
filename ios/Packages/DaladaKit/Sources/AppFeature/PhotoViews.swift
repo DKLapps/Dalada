@@ -77,19 +77,34 @@ struct RemotePhoto: View {
     }
 }
 
+extension RemotePhoto {
+    /// Фото в клетке, из которой оно открывается на весь экран (`zoomSource` из DesignKit). Обрезано по
+    /// клетке до пометки: иначе увеличение начиналось бы от полного кадра, а не от видимой части.
+    func zoomTile(id: some Hashable, in namespace: Namespace.ID, cornerRadius: CGFloat) -> some View {
+        Color.clear
+            .overlay { self }
+            .clipped()
+            .contentShape(Rectangle())
+            .zoomSource(id: id, in: namespace, cornerRadius: cornerRadius)
+    }
+}
+
 /// Ряд фото отчёта (`PhotoStrip` из DesignKit); тап открывает просмотр на весь экран.
 struct ReportPhotoStrip: View {
     let media: [ReportMedia]
     let urls: [String: URL]
 
     @State private var opened: ReportMedia?
+    @Namespace private var zoom
 
     var body: some View {
         PhotoStrip(media, onOpen: { opened = $0 }) { item in
             RemotePhoto(path: item.thumbnailPath, url: urls[item.thumbnailPath])
+                .zoomTile(id: item.id, in: zoom, cornerRadius: AppRadius.md)
         }
         .fullScreenCover(item: $opened) { item in
             PhotoViewer(media: media, urls: urls, selection: item.id)
+                .zoomDestination(id: item.id, in: zoom)
         }
     }
 }

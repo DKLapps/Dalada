@@ -35,10 +35,7 @@ struct CheckinFormView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isProcessingPhotos = false
     @State private var photoFailed = false
-    /// Отчёт сохранён и побил рекорды: поздравление, потом форма закрывается.
-    @State private var newRecords: [NewRecord] = []
-    /// Улов с новым рекордом — для «Поделиться рекордом» в поздравлении.
-    @State private var recordCatch: (id: UUID, isPublic: Bool)?
+    /// Отчёт сохранён и побил рекорды: поздравление на экране, форма закроется вместе с ним.
     @State private var showsNewRecords = false
 
     enum LocationState: Equatable {
@@ -241,21 +238,6 @@ struct CheckinFormView: View {
             guard !items.isEmpty else { return }
             Task { await addPhotos(items) }
         }
-        .alert("records.new.title", isPresented: $showsNewRecords) {
-            if let recordCatch {
-                Button("records.new.share") {
-                    Task {
-                        await ShareOffer.shared.shareCatch(
-                            id: recordCatch.id, isPublic: recordCatch.isPublic, session: session, species: speciesStore
-                        )
-                    }
-                    close()
-                }
-            }
-            Button("common.ok") { close() }
-        } message: {
-            Text(verbatim: NewRecordText.lines(newRecords, species: speciesStore))
-        }
         .onAppear { baseline.setIfNeeded(draft.personInput) }
         .task { await locate() }
         .task { await loadWeather() }
@@ -349,15 +331,36 @@ struct CheckinFormView: View {
             HapticManager.play(.fail)
             return
         }
-        // Новый личный рекорд — поздравление, форма закроется после «OK».
+        // Новый личный рекорд — поздравление поверх приложения, форма закроется вместе с ним.
         let found = await records?.check(checkin.catches, at: checkin.at) ?? []
-        if !found.isEmpty {
-            newRecords = found
-            recordCatch = Self.recordCatch(found, in: checkin)
-            showsNewRecords = true
-            return
-        }
+        if !found.isEmpty, celebrate(found, in: checkin) { return }
         close()
+    }
+
+    /// Поздравление с рекордом (`MomentOverlay` из DesignKit): конфетти, что побито и «Поделиться
+    /// рекордом». `false` — показать не удалось (открыт другой момент, приложение ушло в фон).
+    private func celebrate(_ found: [NewRecord], in checkin: CheckinDraft) -> Bool {
+        let share = Self.recordCatch(found, in: checkin).map { recordCatch in
+            MomentAction(String(localized: "records.new.share")) {
+                Task {
+                    await ShareOffer.shared.shareCatch(
+                        id: recordCatch.id, isPublic: recordCatch.isPublic, session: session, species: speciesStore
+                    )
+                }
+            }
+        }
+        showsNewRecords = MomentPresenter.shared.present(onDismissed: { close() }) {
+            MomentOverlay(
+                title: String(localized: "records.new.title"),
+                message: NewRecordText.lines(found, species: speciesStore),
+                celebrates: true,
+                primary: share,
+                dismissTitle: String(localized: "common.close")
+            ) {
+                HeroSymbol(systemImage: "trophy.fill")
+            }
+        }
+        return showsNewRecords
     }
 
     /// Улов, который побил рекорд (первый из найденных): его картинку и предложим.

@@ -64,12 +64,6 @@ final class SessionStore {
         set {}
     }
 
-    /// Для `.alert`: закрытие алерта сбрасывает ошибку.
-    var isShowingError: Bool {
-        get { errorMessage != nil }
-        set { if !newValue { errorMessage = nil } }
-    }
-
     /// Слушает вход и выход до закрытия приложения. Вызывается из `.task` корневого экрана.
     func start() async {
         guard let backend else {

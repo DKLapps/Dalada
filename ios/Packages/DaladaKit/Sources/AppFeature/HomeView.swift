@@ -506,13 +506,16 @@ struct PostPhotoCarousel: View {
     let urls: [String: URL]
 
     @State private var opened: ReportMedia?
+    @Namespace private var zoom
 
     var body: some View {
         PhotoCarousel(media, onOpen: { opened = $0 }) { item in
             RemotePhoto(path: item.path, url: urls[item.path], placeholderPath: item.thumbnailPath)
+                .zoomTile(id: item.id, in: zoom, cornerRadius: AppRadius.md)
         }
         .fullScreenCover(item: $opened) { item in
             PhotoViewer(media: media, urls: urls, selection: item.id)
+                .zoomDestination(id: item.id, in: zoom)
         }
     }
 }

@@ -22,7 +22,6 @@ struct ModerationMenu: View {
     @State private var reports = false
     @State private var confirmsBlock = false
     @State private var blockError: String?
-    @State private var showsBlockError = false
 
     var body: some View {
         if session.profile != nil {
@@ -52,11 +51,7 @@ struct ModerationMenu: View {
                     Task { await block() }
                 }
             }
-            .alert("moderation.block.failed", isPresented: $showsBlockError) {
-                Button("common.ok", role: .cancel) {}
-            } message: {
-                Text(verbatim: blockError ?? "")
-            }
+            .failureBanner("moderation.block.failed", $blockError)
         }
     }
 
@@ -67,7 +62,6 @@ struct ModerationMenu: View {
             onBlocked?()
         } catch {
             blockError = error.localizedDescription
-            showsBlockError = true
         }
     }
 }

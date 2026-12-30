@@ -552,7 +552,7 @@ struct ChecklistProgressHeader: View {
                     .foregroundStyle(AppColors.Text.secondary)
             }
             if checklist.kind == .packing, checklist.tripDate != nil, let minutes = checklist.remindMinutes {
-                Label("packing.reminder.at \(PackingFormat.time(minutes: minutes))", systemImage: "bell")
+                Label("packing.reminder.at \(PackingFormat.time(minutes: minutes))", symbol: "bell")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }

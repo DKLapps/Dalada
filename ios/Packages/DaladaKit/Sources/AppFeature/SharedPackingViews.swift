@@ -20,7 +20,9 @@ struct SharedPackingsView: View {
 
     var body: some View {
         Group {
-            if packings.isEmpty && isLoaded {
+            if packings.isEmpty && !isLoaded {
+                CardListPlaceholder()
+            } else if packings.isEmpty {
                 EmptyState(
                     icon: "person.2.badge.gearshape",
                     title: String(localized: "sharedPacking.empty.title"),
@@ -49,6 +51,8 @@ struct SharedPackingsView: View {
                 }
             }
         }
+        // Сборы проявляются на месте скелетона.
+        .animation(AppAnimation.smooth, value: isLoaded)
         .navigationTitle("sharedPacking.title")
         .navigationDestination(item: $opened) { id in
             SharedPackingView(packingID: id, environment: environment)
@@ -176,14 +180,7 @@ struct SharePackingSheet: View {
                     Button("common.cancel") { dismiss() }
                 }
             }
-            .alert(
-                "sharedPacking.failed",
-                isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })
-            ) {
-                Button("common.ok") {}
-            } message: {
-                Text(verbatim: errorText ?? "")
-            }
+            .failureBanner($errorText)
         }
     }
 
@@ -380,14 +377,7 @@ struct SharedPackingView: View {
                 }
             }
         }
-        .alert(
-            "sharedPacking.failed",
-            isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })
-        ) {
-            Button("common.ok") {}
-        } message: {
-            Text(verbatim: errorText ?? "")
-        }
+        .failureBanner($errorText)
         .dsRefreshable { await load() }
         .task {
             // Пока экран открыт — раз в 30 секунд: видно, кто что взял.

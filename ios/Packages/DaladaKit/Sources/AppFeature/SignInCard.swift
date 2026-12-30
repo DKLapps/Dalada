@@ -62,11 +62,7 @@ struct SignInCard: View {
         .disabled(session.isWorking)
         .cardContentPadding()
         .cardStyle()
-        .alert("auth.error.title", isPresented: $session.isShowingError) {
-            Button("common.ok") {}
-        } message: {
-            Text(session.errorMessage ?? "")
-        }
+        .failureBanner("auth.error.title", $session.errorMessage)
     }
 
     /// Почта и пароль: только вход, регистрации здесь нет.
