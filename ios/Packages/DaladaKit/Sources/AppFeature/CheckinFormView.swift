@@ -26,6 +26,8 @@ struct CheckinFormView: View {
     @Environment(RulesStore.self) private var rules
     @Environment(SyncEngine.self) private var sync
     @State private var draft: CheckinDraft
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<CheckinDraft>()
     @State private var editingCatch: CatchDraft?
     @State private var locationState: LocationState = .locating
     @State private var isSaving = false
@@ -78,6 +80,7 @@ struct CheckinFormView: View {
             title: placeName,
             isSaveDisabled: !draft.isValid || isProcessingPhotos || showsNewRecords,
             isSaving: isSaving,
+            hasChanges: holdsSwipe,
             wrapInForm: false,
             onSave: { Task { await save() } },
             onCancel: { dismiss() }
@@ -253,10 +256,16 @@ struct CheckinFormView: View {
         } message: {
             Text(verbatim: NewRecordText.lines(newRecords, species: speciesStore))
         }
-        .interactiveDismissDisabled(isSaving || showsNewRecords)
+        .onAppear { baseline.setIfNeeded(draft.personInput) }
         .task { await locate() }
         .task { await loadWeather() }
         .task { await speciesStore.loadIfNeeded() }
+    }
+
+    /// Смахивание вниз не закрывает форму: в ней есть своё, фото ещё сжимаются или отчёт сохраняется.
+    /// Точка телефона и погода, которые подставило приложение, не считаются.
+    private var holdsSwipe: Bool {
+        baseline.isChanged(draft.personInput) || isProcessingPhotos || isSaving || showsNewRecords
     }
 
     private func removeCatchButton(_ catchDraft: CatchDraft) -> some View {

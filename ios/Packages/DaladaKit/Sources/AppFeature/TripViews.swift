@@ -154,10 +154,12 @@ struct TripRecordingView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var finishing: FinishRequest?
 
-    /// Открытый экран финиша: когда нажали «Финиш».
+    /// Открытый экран финиша: когда нажали «Финиш» и шла ли запись. Закрыли крестиком — запись, которая
+    /// шла, продолжается; поставленная на паузу человеком остаётся на паузе.
     struct FinishRequest: Identifiable {
         let id = UUID()
         let endedAt: Date
+        let resumesOnCancel: Bool
     }
 
     var body: some View {
@@ -188,7 +190,11 @@ struct TripRecordingView: View {
         }
         .sheet(item: $finishing) { request in
             TripFinishView(endedAt: request.endedAt, environment: environment) { didClose in
-                if didClose { dismiss() }
+                if didClose {
+                    dismiss()
+                } else if request.resumesOnCancel {
+                    Task { await recorder.resume() }
+                }
             }
             .interactiveDismissDisabled()
         }
@@ -258,8 +264,9 @@ struct TripRecordingView: View {
                 }
                 Button {
                     Task {
+                        let wasRecording = recorder.phase == .recording
                         await recorder.pause()
-                        finishing = FinishRequest(endedAt: Date())
+                        finishing = FinishRequest(endedAt: Date(), resumesOnCancel: wasRecording)
                     }
                 } label: {
                     Label("trip.finish", symbol: "stop.fill")

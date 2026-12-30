@@ -109,6 +109,18 @@ struct CatchTests {
         #expect(!draft.isValid)
     }
 
+    /// Точку телефона и погоду подставляет приложение: форма с ними одними закрывается смахиванием.
+    @Test func checkinPersonInputLeavesOutWhatTheAppFillsIn() {
+        let opened = CheckinDraft(placeID: UUID())
+        var draft = opened
+        draft.deviceLocation = GeoPoint(latitude: 43.9, longitude: 77.1)
+        draft.conditions.weather = WeatherSnapshot(temperature: 4)
+        #expect(draft != opened)
+        #expect(draft.personInput == opened.personInput)
+        draft.conditions.bite = .good
+        #expect(draft.personInput != opened.personInput)
+    }
+
     @Test func speciesNameFallsBackToRussian() {
         let species = FishSpecies(id: "pike", nameRu: "Щука", nameKk: "Шортан", nameEn: "Northern pike", nameLatin: "Esox lucius", sortOrder: 60)
         #expect(species.name(for: "kk") == "Шортан")

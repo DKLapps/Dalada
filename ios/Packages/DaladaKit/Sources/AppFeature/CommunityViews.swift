@@ -302,6 +302,8 @@ struct ReviewFormView: View {
     @State private var saveError: String?
     @State private var confirmsDelete = false
     @State private var isPrepared = false
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<ReviewDraft>()
     /// Новые фото к отзыву (уже загруженные остаются).
     @State private var photos: [PhotoDraft] = []
     @State private var pickerItems: [PhotosPickerItem] = []
@@ -313,6 +315,7 @@ struct ReviewFormView: View {
             title: placeName,
             isSaveDisabled: !draft.isValid || isProcessingPhotos,
             isSaving: isSaving,
+            hasChanges: baseline.isChanged(draft) || !photos.isEmpty || isProcessingPhotos || isSaving,
             wrapInForm: false,
             onSave: { Task { await save() } },
             onCancel: { dismiss() }
@@ -419,6 +422,7 @@ struct ReviewFormView: View {
             rating = initial.rating
             text = initial.body
             visitedDate = initial.visitedOn.date()
+            baseline.set(initial)
         }
     }
 
@@ -698,6 +702,7 @@ struct ThreadFormView: View {
             saveTitle: String(localized: "threads.form.publish"),
             isSaveDisabled: !draft.isValid,
             isSaving: isSaving,
+            hasChanges: !title.isEmpty || !text.isEmpty || isSaving,
             wrapInForm: false,
             onSave: { Task { await save() } },
             onCancel: { dismiss() }

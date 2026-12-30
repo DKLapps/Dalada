@@ -396,6 +396,8 @@ struct PrivacyZoneEditorView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: PrivacyZoneDraft?
+    /// Зона, с которой открыли форму: изменённую смахивание не закрывает.
+    @State private var original: PrivacyZoneDraft?
     @State private var isSaving = false
     @State private var saveError: String?
     @State private var confirmsDelete = false
@@ -407,6 +409,7 @@ struct PrivacyZoneEditorView: View {
             title: String(localized: String.LocalizationValue(zone == nil ? "privacyZones.new" : "privacyZones.edit")),
             isSaveDisabled: !(draft?.isValid ?? false),
             isSaving: isSaving,
+            hasChanges: hasChanges || isSaving,
             wrapInForm: false,
             onSave: { Task { await save() } },
             onCancel: { dismiss() }
@@ -447,7 +450,15 @@ struct PrivacyZoneEditorView: View {
             } else {
                 draft = PrivacyZoneDraft(center: await DeviceLocation.current(timeout: .seconds(5)) ?? .almaty)
             }
+            original = draft
         }
+    }
+
+    /// Карта при открытии сама чуть сдвигает центр, поэтому ввод — это сдвиг заметнее 50 м.
+    private var hasChanges: Bool {
+        guard let draft, let original else { return false }
+        return draft.name != original.name || draft.radiusM != original.radiusM
+            || draft.center.distance(to: original.center) > 50
     }
 
     private func editor(_ draft: Binding<PrivacyZoneDraft>) -> some View {

@@ -1,6 +1,7 @@
 import Backend
 import DaladaCore
 import DesignComponents
+import DesignSupport
 import DesignTokens
 import SwiftUI
 
@@ -19,6 +20,8 @@ struct TripEditView: View {
     @State private var title: String
     @State private var activity: TripActivity
     @State private var note: String
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<[AnyHashable]>()
     @State private var isSaving = false
     @State private var saveError: String?
 
@@ -36,6 +39,7 @@ struct TripEditView: View {
             title: String(localized: "trip.edit.title"),
             isSaveDisabled: !isValid,
             isSaving: isSaving,
+            hasChanges: baseline.isChanged(fields) || isSaving,
             wrapInForm: false,
             onSave: { Task { await save() } },
             onCancel: { dismiss() }
@@ -66,7 +70,10 @@ struct TripEditView: View {
                 .padding(.vertical, AppSpacing.md)
             }
         }
+        .onAppear { baseline.setIfNeeded(fields) }
     }
+
+    private var fields: [AnyHashable] { [title, activity, note] }
 
     private var trimmedTitle: String {
         title.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -266,6 +266,8 @@ struct GearFormView: View {
     @State private var draft: GearItem
     @State private var brand: String
     @State private var note: String
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<GearItem>()
     @State private var confirmsDelete = false
 
     init(item: GearItem, isNew: Bool) {
@@ -298,6 +300,7 @@ struct GearFormView: View {
         EditSheetContainer(
             title: isNew ? String(localized: "gear.new") : draft.name,
             isSaveDisabled: !edited.isValid,
+            hasChanges: baseline.isChanged(edited),
             wrapInForm: false,
             onSave: {
                 lists.save(edited)
@@ -377,6 +380,7 @@ struct GearFormView: View {
                 .padding(.vertical, AppSpacing.md)
             }
         }
+        .onAppear { baseline.setIfNeeded(edited) }
         .confirmationDialog("gear.deleteConfirm", isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button("gear.delete", role: .destructive) {
                 lists.delete(draft)

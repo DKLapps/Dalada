@@ -480,6 +480,7 @@ struct PlaceEditView: View {
             title: String(localized: "place.edit.title"),
             isSaveDisabled: draft == nil || draft == original || draft?.isValid != true,
             isSaving: isSaving,
+            hasChanges: isSaving || (draft != nil && draft != original),
             wrapInForm: false,
             onSave: { Task { await save() } },
             onCancel: { dismiss() }
@@ -523,7 +524,6 @@ struct PlaceEditView: View {
             // Место загрузилось — форма проявляется на месте скелетонов.
             .animation(AppAnimation.smooth, value: draft == nil)
         }
-        .interactiveDismissDisabled(isSaving || (draft != nil && draft != original))
         .task { await load() }
     }
 
@@ -626,6 +626,8 @@ struct PlaceSuggestView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var kind: PlaceSuggestionKind
+    /// С какой проблемой открыли форму: выбор другой — уже ввод.
+    @State private var kindBaseline = FormBaseline<PlaceSuggestionKind>()
     @State private var draft: PlaceEditDraft
     @State private var note = ""
     @State private var isSending = false
@@ -644,6 +646,11 @@ struct PlaceSuggestView: View {
     }
 
     private var changes: PlaceChanges { draft.changes(from: original) }
+
+    /// Введённое не пропадает от смахивания вниз.
+    private var holdsSwipe: Bool {
+        draft != original || !note.isEmpty || kindBaseline.isChanged(kind) || isSending
+    }
 
     private var canSend: Bool {
         guard note.count <= PlaceEditDraft.noteLimit else { return false }
@@ -673,6 +680,7 @@ struct PlaceSuggestView: View {
                 saveTitle: String(localized: "place.suggest.send"),
                 isSaveDisabled: !canSend,
                 isSaving: isSending,
+                hasChanges: holdsSwipe,
                 wrapInForm: false,
                 onSave: { Task { await send() } },
                 onCancel: { dismiss() }
@@ -704,7 +712,7 @@ struct PlaceSuggestView: View {
                     .padding(.vertical, AppSpacing.md)
                 }
             }
-            .interactiveDismissDisabled(isSending)
+            .onAppear { kindBaseline.setIfNeeded(kind) }
         }
     }
 

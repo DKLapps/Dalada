@@ -110,6 +110,7 @@ struct ReportView: View {
                 saveTitle: String(localized: "moderation.report.send"),
                 isSaveDisabled: reason == nil || note.count > 1000,
                 isSaving: isSending,
+                hasChanges: reason != nil || !note.isEmpty || isSending,
                 wrapInForm: false,
                 onSave: { Task { await send() } },
                 onCancel: { dismiss() }

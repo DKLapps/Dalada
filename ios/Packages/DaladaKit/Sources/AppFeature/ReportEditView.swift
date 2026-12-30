@@ -14,6 +14,8 @@ struct ReportEditView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var edit: ReportEdit
+    /// Что было в форме при открытии: изменённую смахивание не закрывает.
+    @State private var baseline = FormBaseline<ReportEdit>()
     @State private var isSaving = false
     @State private var saveError: String?
 
@@ -29,6 +31,7 @@ struct ReportEditView: View {
             title: placeName,
             isSaveDisabled: edit.note.count > 2000,
             isSaving: isSaving,
+            hasChanges: baseline.isChanged(edit) || isSaving,
             wrapInForm: false,
             onSave: { Task { await save() } },
             onCancel: { dismiss() }
@@ -74,6 +77,7 @@ struct ReportEditView: View {
                 .padding(.vertical, AppSpacing.md)
             }
         }
+        .onAppear { baseline.setIfNeeded(edit) }
     }
 
     private func save() async {
